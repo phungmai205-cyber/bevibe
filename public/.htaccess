@@ -1,0 +1,119 @@
+# =====================================================================
+# beVIBE — Apache Configuration for DirectAdmin / cPanel
+# Single Page Application (SPA) Routing & SSG Pre-rendered Static Pages
+# =====================================================================
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /
+
+  # -------------------------------------------------------------------
+  # 1. CHUYỂN HƯỚNG 301 TỪ LINK CŨ (DẠNG MÃ SẢN PHẨM) SANG SLUG MỚI
+  # Giúp giữ trọn vẹn điểm SEO và người dùng click link đã chia sẻ không bị mất
+  # -------------------------------------------------------------------
+  # Dr. BARGO
+  RewriteRule ^san-pham/drbargo-1/?$ /san-pham/sua-duong-phuc-hoi-dr-bargo [R=301,L]
+  RewriteRule ^san-pham/drbargo-2/?$ /san-pham/sua-rua-mat-dr-bargo [R=301,L]
+  RewriteRule ^san-pham/drbargo-3/?$ /san-pham/serum-phuc-hoi-dr-bargo [R=301,L]
+  RewriteRule ^san-pham/drbargo-4/?$ /san-pham/toner-phuc-hoi-dr-bargo [R=301,L]
+
+  # NEURADERM
+  RewriteRule ^san-pham/neura-1/?$ /san-pham/sua-rua-mat-neuraderm-calming-foam [R=301,L]
+  RewriteRule ^san-pham/neura-2/?$ /san-pham/xit-khoang-lam-diu-neuraderm-calming-mist [R=301,L]
+  RewriteRule ^san-pham/neura-3/?$ /san-pham/tinh-chat-tre-hoa-neuraderm-coretime-ampoule [R=301,L]
+  RewriteRule ^san-pham/neura-4/?$ /san-pham/mat-na-lam-diu-neuraderm-deep-calming-mask [R=301,L]
+  RewriteRule ^san-pham/neura-5/?$ /san-pham/kem-chong-nang-neuraderm-intensive-suncream [R=301,L]
+  RewriteRule ^san-pham/neura-7/?$ /san-pham/serum-loi-khuan-neuraderm-neuro-lacto [R=301,L]
+  RewriteRule ^san-pham/neura-8/?$ /san-pham/toner-loi-khuan-neuraderm-neuro-lacto [R=301,L]
+  RewriteRule ^san-pham/neura-14/?$ /san-pham/mat-na-kem-nang-co-neuraderm-mbt-cream [R=301,L]
+  RewriteRule ^san-pham/neura-15/?$ /san-pham/mat-na-cap-am-neuraderm-mbt-hydration-fit [R=301,L]
+  RewriteRule ^san-pham/neura-16/?$ /san-pham/kem-duong-am-neuraderm-neuro-lacto [R=301,L]
+  RewriteRule ^san-pham/neura-17/?$ /san-pham/sap-duong-bao-ve-da-neuraderm-facial-balm [R=301,L]
+  # San pham Neuraderm da ngung kinh doanh -> chuyen huong ve trang thuong hieu Neuraderm
+  RewriteRule ^san-pham/(neura-6|kem-duong-phuc-hoi-neuraderm-md-cream)/?$ /thuong-hieu/neuraderm [R=301,L]
+  RewriteRule ^san-pham/(neura-11|mat-na-sinh-hoc-neuraderm-age-defence)/?$ /thuong-hieu/neuraderm [R=301,L]
+  RewriteRule ^san-pham/(neura-12|mat-na-nang-co-neuraderm-repair-lifting)/?$ /thuong-hieu/neuraderm [R=301,L]
+  RewriteRule ^san-pham/(neura-13|mat-na-duong-sang-neuraderm-hydro-brightening)/?$ /thuong-hieu/neuraderm [R=301,L]
+
+  # MediPharm / Stem C / DBB LAB
+  RewriteRule ^san-pham/stemc-1/?$ /san-pham/kem-nen-stem-c-bb-cream [R=301,L]
+  RewriteRule ^san-pham/stemc-2/?$ /san-pham/kem-duong-tai-tao-stem-c-revitalizing-cream [R=301,L]
+  RewriteRule ^san-pham/stemc-3/?$ /san-pham/kem-chong-nang-stem-c-sunblock [R=301,L]
+  RewriteRule ^san-pham/stemc-4/?$ /san-pham/nuoc-hoa-hong-stem-c-toner [R=301,L]
+  RewriteRule ^san-pham/stemc-5/?$ /san-pham/nuoc-tay-trang-stem-c-cleansing-water [R=301,L]
+  RewriteRule ^san-pham/stemc-6/?$ /san-pham/sua-duong-phuc-hoi-stem-c-repair-lotion [R=301,L]
+  RewriteRule ^san-pham/medipharm-6/?$ /san-pham/kem-tri-nam-dbb-lab-kojic-acid [R=301,L]
+  RewriteRule ^san-pham/medipharm-7/?$ /san-pham/kem-duong-trang-alpha-arbutin-7-percent [R=301,L]
+
+  # SMIB
+  RewriteRule ^san-pham/smib-1/?$ /san-pham/dau-goi-phu-bac-den-smib-color-change-black [R=301,L]
+  RewriteRule ^san-pham/smib-2/?$ /san-pham/dau-goi-phu-bac-nau-smib-color-change-brown [R=301,L]
+  RewriteRule ^san-pham/smib-3/?$ /san-pham/dau-goi-ngan-rung-toc-smib-lactobio-repair [R=301,L]
+  RewriteRule ^san-pham/smib-5/?$ /san-pham/dau-goi-kich-thich-moc-toc-smib-innabi [R=301,L]
+  RewriteRule ^san-pham/smib-6/?$ /san-pham/kem-u-xa-phuc-hoi-toc-smib-innabi-treatment [R=301,L]
+  RewriteRule ^san-pham/smib-7/?$ /san-pham/tinh-chat-duong-da-dau-smib-innabi-scalp-essence [R=301,L]
+  RewriteRule ^san-pham/smib-8/?$ /san-pham/kem-u-toc-smib-lactobio-silk-treatment [R=301,L]
+
+  # Thực phẩm chức năng (/san-pham & /thuc-pham-chuc-nang)
+  RewriteRule ^san-pham/hoat-luc-truong-tho/?$ /san-pham/hoat-luc-truong-tho-cung-than-hoan [R=301,L]
+  RewriteRule ^san-pham/d-tox-slim/?$ /san-pham/nuoc-uong-giam-can-d-tox-slim [R=301,L]
+  RewriteRule ^san-pham/hong-sam-6-nam-tuoi/?$ /san-pham/tinh-chat-hong-sam-6-nam-tuoi-han-quoc [R=301,L]
+  RewriteRule ^san-pham/khop-chac-khoe/?$ /san-pham/vien-uong-bo-khop-chac-khoe-strong-joint [R=301,L]
+
+  RewriteRule ^thuc-pham-chuc-nang/hoat-luc-truong-tho/?$ /san-pham/hoat-luc-truong-tho-cung-than-hoan [R=301,L]
+  RewriteRule ^thuc-pham-chuc-nang/d-tox-slim/?$ /san-pham/nuoc-uong-giam-can-d-tox-slim [R=301,L]
+  RewriteRule ^thuc-pham-chuc-nang/hong-sam-6-nam-tuoi/?$ /san-pham/tinh-chat-hong-sam-6-nam-tuoi-han-quoc [R=301,L]
+  RewriteRule ^thuc-pham-chuc-nang/khop-chac-khoe/?$ /san-pham/vien-uong-bo-khop-chac-khoe-strong-joint [R=301,L]
+
+  # -------------------------------------------------------------------
+  # 2. Bỏ qua các file hoặc tài nguyên vật lý có thật (css, js, images, webp, mp4...)
+  # -------------------------------------------------------------------
+  RewriteCond %{REQUEST_FILENAME} -f
+  RewriteRule ^ - [L]
+
+  # -------------------------------------------------------------------
+  # 3. Phục vụ đúng file HTML riêng của từng đường dẫn (SSG Prerender)
+  # Nếu đường dẫn có thư mục và file index.html tương ứng, Apache trả về ngay lập tức
+  # Ví dụ: /san-pham/serum-phuc-hoi-dr-bargo -> trả về san-pham/serum-phuc-hoi-dr-bargo/index.html
+  # -------------------------------------------------------------------
+  RewriteCond %{DOCUMENT_ROOT}/$1/index.html -f
+  RewriteRule ^(.*)/?$ $1/index.html [L]
+
+  RewriteCond %{REQUEST_FILENAME} -d
+  RewriteCond %{REQUEST_FILENAME}/index.html -f
+  RewriteRule ^ - [L]
+
+  # -------------------------------------------------------------------
+  # 4. Định tuyến các trang HTML tĩnh độc lập
+  # -------------------------------------------------------------------
+  RewriteRule ^admin/?$ admin.html [L]
+  RewriteRule ^tra-cuu-don/?$ tra-cuu-don.html [L]
+  RewriteRule ^doi-tra/?$ doi-tra.html [L]
+
+  # -------------------------------------------------------------------
+  # 5. Các đường dẫn không có file tĩnh nào mới fallback về /index.html (SPA)
+  # -------------------------------------------------------------------
+  RewriteRule . /index.html [L]
+</IfModule>
+
+# Cấu hình nén GZIP / Deflate tăng tốc độ tải trang
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/plain text/xml text/css text/javascript application/javascript application/json application/xml image/svg+xml
+</IfModule>
+
+# Cấu hình Cache trình duyệt cho tài nguyên tĩnh
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType image/jpg "access plus 1 year"
+  ExpiresByType image/jpeg "access plus 1 year"
+  ExpiresByType image/gif "access plus 1 year"
+  ExpiresByType image/png "access plus 1 year"
+  ExpiresByType image/webp "access plus 1 year"
+  ExpiresByType image/svg+xml "access plus 1 year"
+  ExpiresByType text/css "access plus 1 month"
+  ExpiresByType application/javascript "access plus 1 month"
+  ExpiresByType text/javascript "access plus 1 month"
+</IfModule>
+
+# Bảo mật: Ngăn duyệt danh mục tệp tin
+Options -Indexes

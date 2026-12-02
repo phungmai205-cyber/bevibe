@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Yêu cầu Đổi / Trả hàng | beVIBE</title>
+  <link rel="icon" type="image/png" href="/assets/images/logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #3d6312;
+      --primary-dark: #27400b;
+      --primary-light: #f0fdf4;
+      --primary-border: #bbf7d0;
+      --text-main: #1f2937;
+      --text-muted: #6b7280;
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --border: #e5e7eb;
+      --accent-blue: #0068ff;
+      --shadow-sm: 0 1px 3px rgba(0,0,0,0.06);
+      --shadow-md: 0 10px 25px -5px rgba(0,0,0,0.07), 0 8px 10px -6px rgba(0,0,0,0.04);
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text-main);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .track-top-bar {
+      background: #ffffff;
+      border-bottom: 1px solid var(--border);
+      padding: 14px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+    }
+
+    .track-top-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .track-logo-link {
+      display: flex;
+      align-items: center;
+      text-decoration: none;
+    }
+
+    .track-logo-img {
+      height: 38px;
+      width: auto;
+      object-fit: contain;
+    }
+
+    .track-top-actions {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .track-top-link {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: color 0.15s ease;
+    }
+    .track-top-link:hover { color: var(--primary); }
+
+    .returns-main {
+      flex: 1;
+      max-width: 760px;
+      width: 100%;
+      margin: 32px auto 48px;
+      padding: 0 16px;
+    }
+
+    .returns-card {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-md);
+      padding: 32px;
+    }
+
+    .returns-header {
+      margin-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 16px;
+    }
+
+    .returns-title {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: #1e3a1f;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+
+    .returns-subtitle {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #374151;
+      margin-bottom: 8px;
+    }
+
+    .form-label span.req {
+      color: #dc2626;
+    }
+
+    .form-input, .form-textarea, .form-select {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      font-family: inherit;
+      color: var(--text-main);
+      background: #ffffff;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .form-input:focus, .form-textarea:focus, .form-select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(61, 99, 18, 0.12);
+    }
+
+    .form-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 600px) {
+      .form-row-2 { grid-template-columns: 1fr; }
+      .returns-card { padding: 20px 16px; }
+    }
+
+    /* Type radio pills */
+    .type-options {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .type-card {
+      border: 1.5px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 14px;
+      cursor: pointer;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      transition: all 0.15s ease;
+      background: #fafafa;
+    }
+
+    .type-card:hover {
+      border-color: #cbd5e1;
+      background: #ffffff;
+    }
+
+    .type-card.is-selected {
+      border-color: var(--primary);
+      background: #f0fdf4;
+    }
+
+    .type-card input[type="radio"] {
+      margin-top: 3px;
+      accent-color: var(--primary);
+      width: 18px;
+      height: 18px;
+    }
+
+    .type-card-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #1e3a1f;
+      margin-bottom: 2px;
+    }
+
+    .type-card-desc {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    .policy-alert {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 8px;
+      padding: 12px 16px;
+      color: #1e40af;
+      font-size: 0.86rem;
+      margin: 16px 0 20px;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .bank-box {
+      background: #f9fafb;
+      border: 1px dashed #cbd5e1;
+      border-radius: 8px;
+      padding: 16px;
+      margin-top: 14px;
+    }
+
+    .btn-submit-return {
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      padding: 13px 24px;
+      border-radius: 8px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.15s;
+    }
+    .btn-submit-return:hover { background: var(--primary-dark); }
+
+    .btn-zalo-support {
+      background: #0068ff;
+      color: #ffffff;
+      border: none;
+      padding: 13px 24px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      width: 100%;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .returns-success {
+      text-align: center;
+      padding: 24px 0;
+    }
+
+    .returns-success-icon {
+      width: 64px;
+      height: 64px;
+      background: #ecfdf5;
+      color: #16a34a;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 16px;
+      font-size: 32px;
+    }
+
+    .preview-photos {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+    .preview-photos img {
+      width: 72px;
+      height: 72px;
+      object-fit: cover;
+      border-radius: 6px;
+      border: 1px solid #d1d5db;
+    }
+
+    .alert-err {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      border-radius: 8px;
+      padding: 12px 16px;
+      color: #b91c1c;
+      font-size: 0.88rem;
+      margin-bottom: 20px;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="track-top-bar">
+    <div class="track-top-inner">
+      <a href="/" class="track-logo-link" title="Về trang chủ beVIBE">
+        <img src="/assets/images/logo.png" alt="beVIBE" class="track-logo-img">
+      </a>
+      <div class="track-top-actions">
+        <a href="/" class="track-top-link">
+          <span>← Quay lại mua sắm</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="returns-main">
+    <div class="returns-card">
+      <div class="returns-header">
+        <h1 class="returns-title">🔄 Yêu cầu Đổi / Trả hàng</h1>
+        <p class="returns-subtitle">Chính sách đổi trả minh bạch, đảm bảo 100% quyền lợi của khách hàng beVIBE.</p>
+      </div>
+
+      <div id="returnAlertErr" class="alert-err" style="display: none;"></div>
+
+      <form id="returnForm">
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label" for="returnCode">Mã đơn hàng <span class="req">*</span></label>
+            <input type="text" id="returnCode" class="form-input" placeholder="Ví dụ: BV261121-0001" required autocapitalize="characters">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="returnPhone">Số điện thoại nhận hàng <span class="req">*</span></label>
+            <input type="tel" id="returnPhone" class="form-input" placeholder="Số điện thoại đặt đơn" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Chọn lý do đổi trả <span class="req">*</span></label>
+          <div class="type-options">
+            <label class="type-card is-selected" data-type-card="loi_san_pham">
+              <input type="radio" name="requestType" value="loi_san_pham" checked>
+              <div>
+                <div class="type-card-title">1. Hàng bị lỗi, bể vỡ, sai hoặc thiếu sản phẩm</div>
+                <div class="type-card-desc">Gửi yêu cầu trong vòng 24 giờ kể từ khi nhận hàng. Shop gửi bù trong 5 ngày và beVIBE chịu 100% phí ship.</div>
+              </div>
+            </label>
+
+            <label class="type-card" data-type-card="doi_y">
+              <input type="radio" name="requestType" value="doi_y">
+              <div>
+                <div class="type-card-title">2. Đổi ý (Đổi sang sản phẩm khác)</div>
+                <div class="type-card-desc">Trong vòng 5 ngày kể từ khi nhận hàng. Hàng chưa sử dụng, còn nguyên tem mác bao bì. Khách thanh toán phí ship hai chiều.</div>
+              </div>
+            </label>
+
+            <label class="type-card" data-type-card="kich_ung">
+              <input type="radio" name="requestType" value="kich_ung">
+              <div>
+                <div class="type-card-title">3. Kích ứng da / Dị ứng (Hoàn tiền)</div>
+                <div class="type-card-desc">Kèm ảnh chụp tình trạng da hoặc giấy khám. beVIBE hoàn tiền trong vòng 5 ngày làm việc qua chuyển khoản.</div>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <div id="policyNote" class="policy-alert">
+          <span>ℹ️</span>
+          <span id="policyNoteText">Chính sách: beVIBE gửi bù hàng mới trong vòng 5 ngày và chịu 100% chi phí vận chuyển.</span>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="returnReason">Mô tả chi tiết tình trạng sản phẩm <span class="req">*</span></label>
+          <textarea id="returnReason" class="form-textarea" rows="3" placeholder="Vui lòng mô tả chi tiết sản phẩm bị lỗi, thiếu, hoặc lý do cần đổi trả..." required></textarea>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="photoInput">Ảnh chụp thực tế sản phẩm / bao bì / tình trạng da</label>
+          <input type="file" id="photoInput" class="form-input" accept="image/*" multiple>
+          <small style="color:#6b7280; font-size:0.8rem; margin-top:4px; display:block;">Có thể chọn nhiều ảnh để chuyên viên hỗ trợ duyệt nhanh hơn.</small>
+          <div id="previewPhotos" class="preview-photos"></div>
+        </div>
+
+        <!-- Bank info (only when kich_ung or refund) -->
+        <div id="bankInfoWrap" class="bank-box" style="display: none;">
+          <h4 style="font-size:0.92rem; font-weight:700; color:#1e3a1f; margin-bottom:10px;">🏦 Thông tin tài khoản nhận hoàn tiền</h4>
+          <div class="form-row-2">
+            <div class="form-group" style="margin-bottom:12px;">
+              <label class="form-label" for="bankName">Tên ngân hàng</label>
+              <input type="text" id="bankName" class="form-input" placeholder="Ví dụ: Vietcombank, Techcombank...">
+            </div>
+            <div class="form-group" style="margin-bottom:12px;">
+              <label class="form-label" for="bankAccount">Số tài khoản</label>
+              <input type="text" id="bankAccount" class="form-input" placeholder="Số tài khoản ngân hàng">
+            </div>
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label class="form-label" for="bankOwner">Tên chủ tài khoản</label>
+            <input type="text" id="bankOwner" class="form-input" placeholder="Ví dụ: NGUYEN VAN A">
+          </div>
+        </div>
+
+        <div style="margin-top: 24px;">
+          <button type="submit" id="btnSubmitReturn" class="btn-submit-return">
+            <span>Gửi yêu cầu đổi trả →</span>
+          </button>
+          <a href="https://zalo.me/0338282112" target="_blank" rel="noopener noreferrer" class="btn-zalo-support">
+            <span>💬 Hỗ trợ đổi trả trực tiếp qua Zalo (033 828 2112)</span>
+          </a>
+        </div>
+      </form>
+
+      <div id="returnSuccess" class="returns-success" style="display: none;">
+        <div class="returns-success-icon">✓</div>
+        <h2 style="font-size:1.4rem; color:#1e3a1f; margin-bottom:8px;">Gửi yêu cầu đổi trả thành công!</h2>
+        <p style="font-size:0.95rem; color:#4b5563; line-height:1.5; margin-bottom:20px;">
+          Yêu cầu đổi trả cho đơn hàng <strong id="successOrderCode" style="color:#3d6312;">#...</strong> đã được gửi tới bộ phận CSKH beVIBE.
+          <br>Chuyên viên sẽ liên hệ và giải quyết theo đúng chính sách trong vòng <strong>24 giờ làm việc</strong>.
+        </p>
+        <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
+          <a href="/" style="background:#3d6312; color:#fff; text-decoration:none; padding:10px 20px; border-radius:6px; font-weight:700;">Về trang chủ</a>
+          <a href="https://zalo.me/0338282112" target="_blank" rel="noopener noreferrer" style="background:#0068ff; color:#fff; text-decoration:none; padding:10px 20px; border-radius:6px; font-weight:700;">Nhắn Zalo CSKH</a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script type="module" src="/assets/js/doi-tra.js"></script>
+</body>
+</html>

@@ -1,15 +1,15 @@
 
 /* ==========================================================================
-   Exact comem.vn Modal Layout for beVIBE
+   Slide-over Cream Drawer Auth Layout (Cocoon Vietnam Style) for beVIBE
    ========================================================================== */
 .acct-overlay {
   position: fixed;
   inset: 0;
   z-index: 99999;
   display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 16px;
+  align-items: stretch;
+  justify-content: flex-end;
+  padding: 0;
 }
 .acct-overlay[hidden] {
   display: none !important;
@@ -17,308 +17,734 @@
 .acct-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.55);
-  backdrop-filter: blur(4px);
+  background: rgba(20, 17, 13, 0.48);
+  backdrop-filter: blur(2px);
   opacity: 0;
-  transition: opacity 0.25s ease;
+  transition: opacity 0.28s ease;
 }
 .acct-dialog {
   position: relative;
   z-index: 1;
   width: 100%;
-  max-width: 480px;
-  background: #ffffff;
-  border-radius: 12px;
-  padding: 36px 36px 30px;
-  box-shadow: 0 15px 45px rgba(0, 0, 0, 0.15);
-  opacity: 0;
-  transform: translateY(14px);
-  transition: opacity 0.25s ease, transform 0.25s ease;
-  max-height: 92vh;
+  max-width: 440px;
+  height: 100vh;
+  max-height: 100vh;
+  background: #FCF9F2;
+  border-radius: 0;
+  padding: 28px 38px 36px;
+  box-shadow: -12px 0 40px rgba(0, 0, 0, 0.16);
+  opacity: 1;
+  transform: translateX(100%);
+  transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1);
   overflow-y: auto;
   box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
 }
 .acct-overlay.is-open .acct-backdrop {
   opacity: 1;
 }
 .acct-overlay.is-open .acct-dialog {
   opacity: 1;
-  transform: translateY(0);
+  transform: translateX(0);
 }
 
 .acct-x {
   position: absolute;
-  top: 14px;
-  right: 16px;
-  width: 32px;
-  height: 32px;
+  top: 22px;
+  right: 26px;
+  width: 34px;
+  height: 34px;
   border: none;
   background: transparent;
-  font-size: 24px;
+  font-size: 26px;
+  font-weight: 300;
   line-height: 1;
-  color: #9ca3af;
+  color: #4A453E;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
   border-radius: 50%;
-  transition: all 0.15s ease;
+  transition: background-color 0.15s ease, color 0.15s ease;
+  z-index: 2;
 }
 .acct-x:hover {
-  background: #f3f4f6;
-  color: #111827;
+  background: rgba(180, 141, 74, 0.12);
+  color: #1F1D1A;
 }
 
-/* Page Title like comem.vn */
-.cm-auth-title {
-  font-size: 1.75rem;
+.acct-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+/* Topbar (Back arrow + Label) */
+.cc-topbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 28px;
+  margin-bottom: 34px;
+  padding-right: 36px;
+}
+.cc-back-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: none;
+  padding: 4px 6px 4px 0;
+  color: #2D2A26;
+  cursor: pointer;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+.cc-back-btn:hover {
+  opacity: 0.72;
+  transform: translateX(-2px);
+}
+.cc-top-title {
+  font-size: 0.94rem;
   font-weight: 700;
-  color: #374151;
-  text-align: center;
-  margin: 0 0 18px;
+  color: #2D2A26;
+  letter-spacing: -0.01em;
+}
+
+/* Editorial Serif Heading */
+.cc-heading {
+  font-family: 'Lora', 'Noto Serif KR', Georgia, serif;
+  font-size: 1.72rem;
+  font-weight: 400;
+  line-height: 1.34;
+  color: #2D2A26;
+  margin: 0 0 10px;
+  letter-spacing: -0.01em;
+}
+.cc-heading.is-tight {
+  margin-bottom: 32px;
+}
+.cc-subtext {
+  font-size: 0.92rem;
+  line-height: 1.55;
+  color: #8E887E;
+  margin: 0 0 34px;
+}
+.cc-subtext strong {
+  color: #2D2A26;
+  font-weight: 600;
+}
+.cc-link-gold {
+  color: #B48D4A;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  background: none;
+  border: none;
+  padding: 0;
   font-family: inherit;
+  font-size: inherit;
+  font-weight: 500;
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+.cc-link-gold:hover {
+  color: #8C6A2E;
 }
 
-.cm-auth-notice {
-  font-size: 0.88rem;
-  line-height: 1.5;
-  color: #4b5563;
-  margin: 0 0 20px;
-  text-align: left;
-}
-
-/* Form inputs matching comem.vn */
-.cm-auth-form {
+/* Minimalist Underline Inputs */
+.cc-form {
   display: flex;
   flex-direction: column;
 }
-.cm-auth-input-group {
-  margin-bottom: 16px;
-  position: relative;
-}
-.cm-auth-label {
-  display: block;
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: #374151;
-  margin-bottom: 6px;
-}
-.cm-auth-input {
-  width: 100%;
-  padding: 13px 16px;
-  border: 1px solid #d1d5db;
-  border-radius: 6px;
-  font-size: 0.95rem;
-  color: #111827;
-  background: #ffffff;
-  box-sizing: border-box;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
-  font-family: inherit;
-}
-.cm-auth-input:focus {
-  outline: none;
-  border-color: #0f2347;
-  box-shadow: 0 0 0 3px rgba(15, 35, 71, 0.12);
-}
-.cm-auth-input::placeholder {
-  color: #9ca3af;
-  font-size: 0.92rem;
-}
-
-/* Password with eye toggle */
-.cm-auth-pw-wrap {
+.cc-field {
   position: relative;
   display: flex;
   align-items: center;
+  border-bottom: 1px solid #DFD7C8;
+  padding: 10px 0;
+  margin-bottom: 20px;
+  transition: border-color 0.2s ease;
 }
-.cm-auth-input.has-eye {
-  padding-right: 44px;
+.cc-field:focus-within {
+  border-bottom-color: #B48D4A;
 }
-.cm-auth-pw-toggle {
-  position: absolute;
-  right: 12px;
-  background: none;
-  border: none;
-  padding: 4px;
-  cursor: pointer;
-  color: #9ca3af;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: color 0.15s;
-}
-.cm-auth-pw-toggle:hover {
-  color: #374151;
-}
-
-/* Options row: checkbox & forgot link */
-.cm-auth-options {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin: 4px 0 20px;
-  font-size: 0.88rem;
-  color: #4b5563;
-}
-.cm-auth-remember {
+.cc-field-icon {
+  color: #C2AF8E;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  justify-content: center;
+  margin-right: 12px;
+  flex-shrink: 0;
+}
+.cc-input {
+  width: 100%;
+  border: none;
+  background: transparent;
+  font-size: 0.96rem;
+  color: #2D2A26;
+  padding: 4px 0;
+  outline: none;
+  font-family: inherit;
+  box-shadow: none;
+}
+.cc-input::placeholder {
+  color: #C2AF8E;
+  font-size: 0.94rem;
+}
+.cc-pw-toggle {
+  background: none;
+  border: none;
+  padding: 4px 2px 4px 10px;
+  cursor: pointer;
+  color: #2D2A26;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  opacity: 0.85;
+  transition: opacity 0.15s ease;
+}
+.cc-pw-toggle:hover {
+  opacity: 1;
+}
+
+/* Forgot password right link */
+.cc-forgot-row {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: -10px;
+  margin-bottom: 20px;
+}
+.cc-forgot-link {
+  background: none;
+  border: none;
+  padding: 2px 0;
+  font-size: 0.86rem;
+  color: #C2A46E;
+  cursor: pointer;
+  font-family: inherit;
+  transition: color 0.15s ease;
+}
+.cc-forgot-link:hover {
+  color: #8C6A2E;
+  text-decoration: underline;
+}
+
+/* Remember checkbox */
+.cc-remember {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 24px;
+  font-size: 0.9rem;
+  color: #2D2A26;
   cursor: pointer;
   user-select: none;
 }
-.cm-auth-remember input[type="checkbox"] {
-  width: 16px;
-  height: 16px;
-  accent-color: #0f2347;
-  border-radius: 4px;
+.cc-remember input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 17px;
+  height: 17px;
+  border: 1.4px solid #C8B594;
+  border-radius: 3px;
+  background: transparent;
   cursor: pointer;
+  position: relative;
   margin: 0;
+  flex-shrink: 0;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
 }
-.cm-auth-forgot {
-  color: #3d6312;
-  text-decoration: underline;
-  cursor: pointer;
-  background: none;
-  border: none;
-  padding: 0;
-  font-size: 0.88rem;
-  font-weight: 500;
-  font-family: inherit;
-  transition: color 0.15s;
+.cc-remember input[type="checkbox"]:checked {
+  background: #1F1F1F;
+  border-color: #1F1F1F;
 }
-.cm-auth-forgot:hover {
-  color: #27400b;
-}
-
-/* Primary Submit button (comem style) */
-.cm-btn-submit-main {
-  width: 100%;
-  padding: 13px 18px;
-  background: #3d6312; /* Tone màu như hình comem.vn hoặc tone beVIBE */
-  color: #ffffff;
-  border: none;
-  border-radius: 6px;
-  font-size: 1.05rem;
-  font-weight: 700;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  text-align: center;
-  letter-spacing: 0.3px;
-  font-family: inherit;
-  box-shadow: 0 2px 6px rgba(61, 99, 18, 0.25);
-}
-.cm-btn-submit-main:hover {
-  background: #31500e;
-  box-shadow: 0 4px 10px rgba(61, 99, 18, 0.35);
-}
-
-/* Divider "Hoặc" */
-.cm-auth-divider {
-  display: flex;
-  align-items: center;
-  text-align: center;
-  margin: 18px 0 16px;
-  color: #9ca3af;
-  font-size: 0.85rem;
-}
-.cm-auth-divider::before,
-.cm-auth-divider::after {
+.cc-remember input[type="checkbox"]:checked::after {
   content: '';
-  flex: 1;
-  border-bottom: 1px solid #e5e7eb;
-}
-.cm-auth-divider span {
-  padding: 0 14px;
+  position: absolute;
+  left: 5px;
+  top: 2px;
+  width: 4px;
+  height: 8px;
+  border: solid #FCF9F2;
+  border-width: 0 1.8px 1.8px 0;
+  transform: rotate(45deg);
 }
 
-/* Social Buttons */
-.cm-btn-facebook {
+/* Primary Dark Submit Button */
+.cc-btn-dark {
   width: 100%;
-  padding: 12px 18px;
-  background: #3b5998;
+  height: 48px;
+  background: #1F1F1F;
   color: #ffffff;
   border: none;
-  border-radius: 6px;
-  font-size: 0.98rem;
+  border-radius: 4px;
+  font-size: 0.94rem;
   font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
   cursor: pointer;
-  transition: all 0.2s ease;
-  display: flex;
+  transition: background-color 0.18s ease, opacity 0.18s ease;
+  font-family: inherit;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
-  font-family: inherit;
-  box-shadow: 0 2px 6px rgba(59, 89, 152, 0.25);
-  margin-bottom: 10px;
 }
-.cm-btn-facebook:hover {
-  background: #2d4373;
+.cc-btn-dark:hover:not(:disabled) {
+  background: #000000;
+}
+.cc-btn-dark:disabled {
+  opacity: 0.6;
+  cursor: wait;
 }
 
-.cm-btn-google-social {
+.cc-btn-outline {
   width: 100%;
-  padding: 11px 18px;
-  background: #ffffff;
-  color: #374151;
-  border: 1px solid #d1d5db;
-  border-radius: 6px;
-  font-size: 0.96rem;
+  height: 44px;
+  background: transparent;
+  color: #2D2A26;
+  border: 1px solid #C8B594;
+  border-radius: 4px;
+  font-size: 0.88rem;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.2s ease;
-  display: flex;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+  font-family: inherit;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
-  font-family: inherit;
 }
-.cm-btn-google-social:hover {
-  background: #f9fafb;
-  border-color: #9ca3af;
+.cc-btn-outline:hover {
+  background: rgba(180, 141, 74, 0.08);
+  border-color: #B48D4A;
 }
 
-/* Bottom switch: "Bạn chưa có Tài khoản? Vui lòng đăng ký Tài khoản mới tại đây" */
-.cm-auth-footer-text {
+/* OTP Input (supports 6 to 10 digits + mobile autofill) */
+.cc-otp-single {
+  width: 100%;
+  border: none;
+  border-bottom: 2px solid #DFD7C8;
+  background: transparent;
   text-align: center;
-  font-size: 0.92rem;
-  color: #374151;
-  margin: 22px 0 0;
-  line-height: 1.5;
-}
-.cm-auth-link-here {
-  color: #3d6312;
+  font-size: 1.65rem;
   font-weight: 700;
+  letter-spacing: 8px;
+  color: #2D2A26;
+  padding: 12px 4px;
+  margin-bottom: 22px;
+  outline: none;
+  font-family: inherit;
+  transition: border-color 0.2s ease;
+}
+.cc-otp-single:focus {
+  border-bottom-color: #1F1F1F;
+}
+.cc-otp-single::placeholder {
+  font-size: 0.95rem;
+  font-weight: 400;
+  letter-spacing: 0.2px;
+  color: #C2AF8E;
+}
+
+.cc-otp-resend-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 16px 0 0;
+  font-size: 0.85rem;
+  color: #8E887E;
+}
+
+/* Alerts inside drawer */
+.cm-auth-alert-err {
+  background: #FEF2F2;
+  border: 1px solid #FECACA;
+  color: #B91C1C;
+  padding: 10px 14px;
+  border-radius: 4px;
+  font-size: 0.86rem;
+  margin-bottom: 18px;
+  line-height: 1.45;
+}
+.cm-auth-alert-ok {
+  background: #F0FDF4;
+  border: 1px solid #BBF7D0;
+  color: #166534;
+  padding: 10px 14px;
+  border-radius: 4px;
+  font-size: 0.86rem;
+  margin-bottom: 18px;
+  line-height: 1.45;
+}
+.cc-inline-action {
+  display: inline-block;
+  margin-top: 6px;
+  font-weight: 700;
+  color: #8C6A2E;
   text-decoration: underline;
   background: none;
   border: none;
   padding: 0;
   cursor: pointer;
-  font-size: inherit;
   font-family: inherit;
-}
-.cm-auth-link-here:hover {
-  color: #27400b;
+  font-size: 0.86rem;
 }
 
-/* Error and Success alerts */
-.cm-auth-alert-err {
-  background: #fef2f2;
-  border: 1px solid #fecaca;
-  color: #b91c1c;
-  padding: 10px 14px;
-  border-radius: 6px;
-  font-size: 0.88rem;
-  margin-bottom: 16px;
-  line-height: 1.4;
+/* Counselor subtle switch footer */
+.cc-drawer-foot-note {
+  margin-top: auto;
+  padding-top: 28px;
+  border-top: 1px solid #EAE2D3;
+  font-size: 0.82rem;
+  color: #8E887E;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
 }
-.cm-auth-alert-ok {
-  background: #f0fdf4;
-  border: 1px solid #bbf7d0;
-  color: #166534;
-  padding: 10px 14px;
-  border-radius: 6px;
+
+@media (max-width: 520px) {
+  .acct-dialog {
+    max-width: 100%;
+    padding: 22px 24px 28px;
+  }
+  .acct-x {
+    top: 16px;
+    right: 18px;
+  }
+  .cc-heading {
+    font-size: 1.5rem;
+  }
+}
+
+/* ==========================================================================
+   Customer Orders Management & 5-Step Stage Tracking
+   ========================================================================== */
+.acct-dialog.is-orders-view {
+  max-width: 760px !important;
+  width: 100% !important;
+  background: #ffffff;
+  padding: 28px 32px !important;
+}
+
+.acct-orders-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.acct-orders-title {
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: #1e3a1f;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.acct-orders-subtitle {
   font-size: 0.88rem;
-  margin-bottom: 16px;
-  line-height: 1.4;
+  color: #6b7280;
+  margin-top: 4px;
+}
+
+.acct-orders-refresh {
+  background: #f3f4f6;
+  border: 1px solid #d1d5db;
+  color: #374151;
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.15s ease;
+}
+.acct-orders-refresh:hover {
+  background: #e5e7eb;
+}
+
+.acct-order-card {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  padding: 20px 22px;
+  margin-bottom: 18px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  transition: box-shadow 0.15s ease;
+}
+.acct-order-card:hover {
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
+}
+
+.acct-order-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #f3f4f6;
+}
+
+.acct-order-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.acct-order-code {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: #3d6312;
+}
+
+.acct-order-date {
+  font-size: 0.84rem;
+  color: #6b7280;
+}
+
+.acct-order-badge {
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.badge-cho_xac_nhan,
+.badge-khong_lien_lac {
+  background: #fef3c7;
+  color: #92400e;
+}
+.badge-da_xac_nhan,
+.badge-dang_dong_goi,
+.badge-cho_giao {
+  background: #e0f2fe;
+  color: #0369a1;
+}
+.badge-shop_dang_giao,
+.badge-da_gui_van_chuyen,
+.badge-dang_giao_grab {
+  background: #ede9fe;
+  color: #6d28d9;
+}
+.badge-giao_thanh_cong {
+  background: #dcfce7;
+  color: #15803d;
+}
+.badge-da_huy,
+.badge-giao_that_bai,
+.badge-dang_hoan {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+/* 5-Step Stepper in Order Card */
+.acct-stepper-wrap {
+  margin: 16px 0 18px;
+  background: #f9fafb;
+  border: 1px solid #f3f4f6;
+  border-radius: 8px;
+  padding: 14px 12px;
+  position: relative;
+}
+
+.acct-stepper {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  position: relative;
+}
+
+.acct-step-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  flex: 1;
+  position: relative;
+  z-index: 2;
+}
+
+.acct-step-node {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #e5e7eb;
+  color: #9ca3af;
+  font-weight: 700;
+  font-size: 0.8rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 6px;
+  box-shadow: 0 0 0 3px #f9fafb;
+}
+
+.acct-step-item.is-completed .acct-step-node {
+  background: #3d6312;
+  color: #ffffff;
+}
+
+.acct-step-item.is-active .acct-step-node {
+  background: #ffffff;
+  border: 2px solid #3d6312;
+  color: #3d6312;
+  box-shadow: 0 0 0 3px #f0fdf4;
+}
+
+.acct-step-name {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #6b7280;
+}
+
+.acct-step-item.is-completed .acct-step-name,
+.acct-step-item.is-active .acct-step-name {
+  color: #1e3a1f;
+  font-weight: 700;
+}
+
+.acct-step-time {
+  font-size: 0.7rem;
+  color: #9ca3af;
+  margin-top: 2px;
+}
+
+.acct-step-item.is-completed .acct-step-time {
+  color: #374151;
+  font-weight: 600;
+}
+
+.acct-step-line {
+  position: absolute;
+  top: 14px;
+  left: 10%;
+  width: 80%;
+  height: 2px;
+  background: #e5e7eb;
+  z-index: 1;
+}
+
+/* Order Details summary */
+.acct-order-details {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 14px;
+  font-size: 0.88rem;
+  background: #ffffff;
+  padding: 10px 12px;
+  border-radius: 6px;
+  border: 1px solid #f3f4f6;
+}
+
+.acct-order-item-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: #374151;
+}
+
+.acct-order-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 12px;
+  border-top: 1px solid #f3f4f6;
+}
+
+.acct-order-total {
+  font-size: 0.95rem;
+  color: #374151;
+}
+
+.acct-order-total strong {
+  font-size: 1.15rem;
+  color: #b45309;
+}
+
+.acct-order-btns {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.btn-acct-track {
+  background: #3d6312;
+  color: #ffffff;
+  padding: 8px 14px;
+  border-radius: 6px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  transition: background 0.15s ease;
+}
+.btn-acct-track:hover {
+  background: #27400b;
+}
+
+.btn-acct-zalo {
+  background: #0068ff;
+  color: #ffffff;
+  padding: 8px 14px;
+  border-radius: 6px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  transition: opacity 0.15s ease;
+}
+.btn-acct-zalo:hover {
+  opacity: 0.92;
+}
+
+.acct-empty-orders {
+  text-align: center;
+  padding: 40px 20px;
+  color: #6b7280;
+}
+.acct-empty-icon {
+  font-size: 42px;
+  margin-bottom: 12px;
+}
+
+@media (max-width: 640px) {
+  .acct-dialog.is-orders-view {
+    padding: 20px 16px !important;
+  }
+  .acct-stepper {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+  .acct-step-line {
+    display: none;
+  }
+  .acct-step-item {
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+    text-align: left;
+  }
+  .acct-step-node {
+    margin-bottom: 0;
+    flex-shrink: 0;
+  }
 }

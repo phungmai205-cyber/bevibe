@@ -16,25 +16,38 @@ export const WHOLESALE_DISCOUNT = 0.38;
  */
 export const SOLD_OUT_CATEGORIES = ['mask'];
 
+/**
+ * Danh sách sản phẩm cụ thể đang TẠM HẾT HÀNG:
+ * Hiển thị nhãn "Hết hàng", không cho thêm vào giỏ và chuyển nút đặt hàng sang "Liên hệ khi có hàng".
+ */
+export const SOLD_OUT_PRODUCT_IDS = [
+  'neura-2',   // Neuraderm Calming Mist
+  'neura-16',  // Neuraderm Neuro Lacto Moisturizer
+  'neura-17',  // Neuraderm Protective Facial Balm
+  'stemc-5',   // MediPharm Stem C Cleansing Water
+  'stemc-6',   // MediPharm Stem C Repair Lotion
+  'stemc-2'    // MediPharm Stem C Revitalizing Cream
+];
+
 export const productPrices = {
   // NEURADERM
-  'neura-6':  { price: 1350000, unit: 'Tuýp 180g' },      // #1 Medical Device Cream MD
   'neura-8':  { price: 650000,  unit: 'Chai 150ml' },     // #2 Neuro Lacto Toner
   'neura-7':  { price: 1060000, unit: 'Chai 50ml' },      // #3 Neuro Lacto Serum
-  'neura-16': { price: 850000,  unit: 'Tuýp 80ml' },      // #4 Neuro Lacto Moisturizer
-  'neura-2':  { price: 700000,  unit: 'Chai 100ml' },     // #5 Neuro Daily Calming Mist
+  'neura-16': { price: 850000,  unit: 'Tuýp 80ml', stock: 'Hết hàng' },      // #4 Neuro Lacto Moisturizer (Hết hàng)
+  'neura-2':  { price: 700000,  unit: 'Chai 100ml', stock: 'Hết hàng' },     // #5 Neuro Daily Calming Mist (Hết hàng)
   'neura-1':  { price: 460000,  unit: 'Tuýp 100ml' },     // #6 Neuro Daily Calming Cleanser
   'neura-5':  { price: 730000,  unit: 'Tuýp 50ml' },      // #7 Neuro Daily Intensive Sun Cream
   'neura-3':  { price: 1660000, unit: 'Hộp 2 ống x 15ml' },// #8 Core Time Ampoule
   'neura-14': { price: 960000,  unit: 'Hộp 5 miếng' },    // #9 M.BT Cream Lifting Mask
+  'neura-17': { price: null,    unit: 'Hũ tiêu chuẩn', stock: 'Hết hàng' }, // Neuraderm Protective Facial Balm (Hết hàng)
 
   // MEDIPHARM (Stem C & Treatment)
   'stemc-1':  { price: 250000,  unit: 'Tuýp 50ml' },      // #10 Stem C BB Cream
   'stemc-3':  { price: 600000,  unit: 'Tuýp 50ml' },      // #18 Stem C Sunblock
   'stemc-4':  { price: 420000,  unit: 'Chai 250ml' },     // #19 Stem C Toner
-  'stemc-6':  { price: 420000,  unit: 'Chai 250ml' },     // #19 Stem C Repair Lotion
-  'stemc-5':  { price: 420000,  unit: 'Chai 245ml' },     // #20 Stem C Cleansing Water
-  'stemc-2':  { price: 1400000, unit: 'Hũ 50ml' },        // #25 Kem dưỡng cấp ẩm TBG Stem C
+  'stemc-6':  { price: 420000,  unit: 'Chai 250ml', stock: 'Hết hàng' },     // #19 Stem C Repair Lotion (Hết hàng)
+  'stemc-5':  { price: 420000,  unit: 'Chai 245ml', stock: 'Hết hàng' },     // #20 Stem C Cleansing Water (Hết hàng)
+  'stemc-2':  { price: 1400000, unit: 'Hũ 50ml', stock: 'Hết hàng' },        // #25 Kem dưỡng cấp ẩm TBG Stem C (Hết hàng)
   'medipharm-6': { price: 510000, unit: 'Tuýp 30ml' },    // DBB LAB Kojic Acid Dipalmitate Cream 30 mL
   'medipharm-7': { price: 510000, unit: 'Tuýp 15ml' },    // Whitening Cream Alpha Arbutin 7% Cream 15mL
 
@@ -64,7 +77,7 @@ export const productPrices = {
  * "Sản phẩm bán chạy" trên trang chủ: thứ tự do biên tập chọn (chưa có số liệu bán hàng thật).
  * Sửa danh sách id (theo translations.js) để đổi sản phẩm hiển thị.
  */
-export const BEST_SELLER_IDS = ['drbargo-3', 'neura-3', 'neura-7', 'neura-6', 'neura-8', 'neura-14', 'neura-5', 'neura-1'];
+export const BEST_SELLER_IDS = ['drbargo-3', 'neura-3', 'neura-7', 'neura-16', 'neura-8', 'neura-14', 'neura-5', 'neura-1'];
 
 /** Ảnh riêng cho thẻ sản phẩm ở mục "Best Sellers" (không đổi ảnh ở các trang khác) */
 export const BEST_SELLER_IMAGES = {
@@ -79,7 +92,7 @@ export const BEST_SELLER_HOVER = {
   'drbargo-3': '/assets/images/dr-bargo/dr.bargo_serum.jpg',
   'neura-3': '/assets/images/neuraderm/hero_coretime.webp',
   'neura-7': '/assets/images/neuraderm/neuraderm_serum_03.webp',
-  'neura-6': '/assets/images/neuraderm/md_cream_neura_1_.png',
+  'neura-16': '/assets/images/catalog/neuraderm/neura-16.jpg',
   'neura-8': '/assets/images/neuraderm/neuraderm_toner_04.webp',
   'neura-5': '/assets/images/neuraderm/kem_chong_nang_neuraderm_03.jpg',
   'neura-1': '/assets/images/neuraderm/sua_rua_mat_01.webp'
@@ -89,7 +102,7 @@ export const BEST_SELLER_HOVER = {
 export const BEST_SELLER_TABS = [
   { id: 'all', vi: 'Tất cả', ko: '전체', ids: null },
   { id: 'serum', vi: 'Serum & Ampoule', ko: '세럼 & 앰플', ids: ['drbargo-3', 'neura-3', 'neura-7'] },
-  { id: 'care', vi: 'Dưỡng da & Mặt nạ', ko: '스킨케어 & 마스크', ids: ['neura-6', 'neura-8', 'neura-14', 'neura-5', 'neura-1'] }
+  { id: 'care', vi: 'Dưỡng da & Mặt nạ', ko: '스킨케어 & 마스크', ids: ['neura-16', 'neura-8', 'neura-14', 'neura-5', 'neura-1'] }
 ];
 
 /** "Khám phá thêm dòng sản phẩm bán chạy": ô ảnh lớn → trang dòng sản phẩm */

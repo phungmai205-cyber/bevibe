@@ -9,10 +9,12 @@ export default defineConfig({
   },
   build: {
     rollupOptions: {
-      // Two pages: the website and the admin panel (admin.html)
+      // Pages: the website, the admin panel, and order tracking
       input: {
         main: resolve(__dirname, 'index.html'),
-        admin: resolve(__dirname, 'admin.html')
+        admin: resolve(__dirname, 'admin.html'),
+        track: resolve(__dirname, 'tra-cuu-don.html'),
+        returns: resolve(__dirname, 'doi-tra.html')
       }
     }
   }

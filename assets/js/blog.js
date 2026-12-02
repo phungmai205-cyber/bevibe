@@ -210,7 +210,7 @@ export const blogPosts = [
     metaDescription: 'Vì sao Ceramide kết hợp Panthenol B5 được ưa chuộng cho da đang treatment? Cơ chế, cách dùng và công nghệ Liposome giúp hoạt chất thẩm thấu tốt hơn.',
     title: 'Tại sao Ceramide kết hợp Panthenol B5 đang là “cứu tinh” cho da treatment?',
     excerpt: 'Retinol, AHA/BHA hay laser đều khiến da khô, đỏ, châm chích. Bộ đôi Ceramide + Panthenol B5 giúp da vừa được “vá” hàng rào, vừa được làm dịu.',
-    products: ['drbargo-3', 'drbargo-1', 'neura-6', 'neura-16'],
+    products: ['drbargo-3', 'drbargo-1', 'neura-16'],
     content: `
       <p><strong>Ceramide kết hợp Panthenol B5</strong> là bộ đôi phục hồi được nhiều chuyên gia da liễu khuyên dùng cho da đang treatment (retinol, AHA/BHA, peel, laser). Ceramide bù lại lớp lipid gắn kết tế bào da, còn Panthenol làm dịu và giữ nước. Dùng cùng nhau, hai thành phần giúp da bớt khô rát, đỏ và châm chích trong giai đoạn nhạy cảm nhất.</p>
 
@@ -495,7 +495,7 @@ export const blogPosts = [
       </ol>
 
       <h2>Thứ tự skincare buổi tối (6 bước)</h2>
-      ${fig('/assets/images/catalog/neuraderm/neura-11.jpg', 'Mặt nạ dưỡng da Neuraderm dùng 2 – 3 lần mỗi tuần trong routine buổi tối')}
+      ${fig('/assets/images/catalog/neuraderm/neura-14.jpg', 'Mặt nạ dưỡng da Neuraderm dùng 2 – 3 lần mỗi tuần trong routine buổi tối')}
       <ol>
         <li><strong>Tẩy trang:</strong> loại bỏ kem chống nắng, lớp trang điểm và bụi bẩn.</li>
         <li><strong>Sữa rửa mặt:</strong> làm sạch lần hai (double cleansing).</li>
@@ -590,12 +590,12 @@ export const blogPosts = [
     category: 'kien-thuc',
     date: '2026-11-01',
     readTime: 6,
-    cover: '/assets/images/catalog/neuraderm/neura-6.jpg',
+    cover: '/assets/images/catalog/neuraderm/neura-16.jpg',
     seoTitle: 'Chăm sóc da sau laser, peel đúng cách để phục hồi nhanh',
     metaDescription: 'Cách chăm sóc da sau laser, peel trong 1 – 2 tuần đầu: làm sạch dịu nhẹ, phục hồi hàng rào da, chống nắng và những điều cần tránh.',
     title: 'Da nhạy cảm sau laser, peel: chăm sóc thế nào để phục hồi nhanh?',
     excerpt: 'Sau liệu trình xâm lấn, hàng rào bảo vệ da rất yếu. Chăm sóc da sau laser đúng cách trong 1 – 2 tuần đầu quyết định kết quả liệu trình.',
-    products: ['drbargo-3', 'drbargo-1', 'neura-6'],
+    products: ['drbargo-3', 'drbargo-1', 'neura-16'],
     content: `
       <p><strong>Chăm sóc da sau laser, peel</strong> cần tuân theo ba nguyên tắc: làm sạch thật dịu nhẹ, phục hồi hàng rào bảo vệ da và chống nắng nghiêm ngặt. Trong 1 – 2 tuần đầu, da thường đỏ, khô, căng rát và rất dễ kích ứng, nên cần tránh hoạt chất mạnh và tuân thủ hướng dẫn của bác sĩ điều trị.</p>
 
@@ -621,7 +621,7 @@ export const blogPosts = [
       <blockquote><strong>Quan trọng:</strong> mỗi liệu trình có hướng dẫn chăm sóc riêng. Luôn tuân theo chỉ định của bác sĩ; nếu da sưng, nóng, chảy dịch hoặc đau tăng dần, hãy liên hệ ngay cơ sở điều trị.</blockquote>
 
       <h2>Routine phục hồi da sau laser gợi ý</h2>
-      ${fig('/assets/images/catalog/neuraderm/neura-6.jpg', 'Kem dưỡng phục hồi Neuraderm MD Cream cho giai đoạn sau laser, peel')}
+      ${fig('/assets/images/catalog/neuraderm/neura-16.jpg', 'Kem dưỡng phục hồi Neuraderm Neuro Lacto Moisturizer cho giai đoạn sau laser, peel')}
       <h3>Buổi sáng</h3>
       <ol>
         <li>Rửa mặt bằng nước mát hoặc sữa rửa mặt dịu nhẹ.</li>
@@ -871,7 +871,7 @@ export const blogPosts = [
     metaDescription: 'Đắp mặt nạ giấy bao nhiêu lần một tuần, nên đắp trong bao lâu, đắp ở bước nào và những sai lầm thường gặp khiến mặt nạ mất tác dụng.',
     title: 'Đắp mặt nạ giấy bao nhiêu lần một tuần là đúng?',
     excerpt: 'Đắp mặt nạ mỗi ngày có tốt không? Để lâu có thấm hơn không? Hướng dẫn đắp mặt nạ giấy đúng tần suất và thời gian.',
-    products: ['neura-14', 'neura-12', 'neura-13'],
+    products: ['neura-14', 'neura-15', 'neura-4'],
     content: `
       <p><strong>Đắp mặt nạ giấy</strong> 2 – 3 lần mỗi tuần là phù hợp với đa số làn da, mỗi lần 15 – 20 phút, sau bước toner. Da rất khô hoặc đang phục hồi có thể đắp mặt nạ cấp ẩm dịu nhẹ thường xuyên hơn, nhưng không nên để mặt nạ trên da quá thời gian khuyến nghị.</p>
 
@@ -896,7 +896,7 @@ export const blogPosts = [
       </ol>
 
       <h2>Những sai lầm khi đắp mặt nạ</h2>
-      ${fig('/assets/images/catalog/neuraderm/neura-12.jpg', 'Mặt nạ phục hồi Neuraderm Repair Lifting Cream Mask Pack')}
+      ${fig('/assets/images/catalog/neuraderm/neura-14.jpg', 'Mặt nạ nâng cơ Neuraderm M.BT Cream Lifting Mask')}
       <ul>
         <li><strong>Rửa mặt lại sau khi đắp:</strong> làm trôi dưỡng chất vừa được bổ sung.</li>
         <li><strong>Bỏ qua kem dưỡng:</strong> độ ẩm từ mặt nạ dễ bay hơi nếu không được khóa lại.</li>
@@ -977,12 +977,12 @@ export const blogPosts = [
     metaDescription: '6 dấu hiệu hàng rào bảo vệ da bị tổn thương, nguyên nhân thường gặp và cách phục hồi hàng rào da bằng Ceramide, Panthenol, routine tối giản.',
     title: 'Dấu hiệu hàng rào bảo vệ da bị tổn thương và cách phục hồi',
     excerpt: 'Da bỗng châm chích, đỏ rát khi dùng sản phẩm quen thuộc? Đó có thể là dấu hiệu hàng rào bảo vệ da đang yếu.',
-    products: ['neura-6', 'neura-16', 'drbargo-1', 'stemc-6'],
+    products: ['neura-16', 'drbargo-1', 'stemc-6'],
     content: `
       <p><strong>Hàng rào bảo vệ da</strong> là lớp ngoài cùng của da, giữ nước bên trong và ngăn vi khuẩn, chất kích ứng xâm nhập. Khi hàng rào này tổn thương, da trở nên khô căng, đỏ rát, châm chích và dễ nổi mụn. Cách phục hồi là tối giản routine, dừng hoạt chất mạnh và bổ sung Ceramide, Panthenol, chất giữ ẩm.</p>
 
       <h2>6 dấu hiệu hàng rào bảo vệ da bị tổn thương</h2>
-      ${fig('/assets/images/catalog/neuraderm/neura-6.jpg', 'Kem phục hồi Neuraderm MD Cream chứa 13% Ceramide NP hỗ trợ hàng rào bảo vệ da')}
+      ${fig('/assets/images/catalog/neuraderm/neura-16.jpg', 'Kem dưỡng ẩm phục hồi Neuraderm Neuro Lacto Moisturizer hỗ trợ củng cố hàng rào bảo vệ da')}
       <ol>
         <li>Da khô căng, bong tróc dù đã dưỡng ẩm.</li>
         <li>Châm chích, nóng rát khi thoa sản phẩm quen thuộc.</li>
@@ -1554,12 +1554,12 @@ export const blogPosts = [
     category: 'meo-lam-dep',
     date: '2026-11-12',
     readTime: 4,
-    cover: '/assets/images/catalog/neuraderm/neura-13.jpg',
+    cover: '/assets/images/catalog/neuraderm/neura-14.jpg',
     seoTitle: 'Mẹo chăm sóc da khi ngồi điều hòa cả ngày',
     metaDescription: 'Ngồi điều hòa 8 tiếng khiến da khô căng, bong tróc. 6 mẹo chăm sóc da khi ngồi điều hòa giúp da văn phòng luôn ẩm mịn.',
     title: '6 mẹo chăm sóc da khi ngồi điều hòa cả ngày',
     excerpt: 'Không khí điều hòa hút ẩm khỏi da từng giờ. Vài thói quen nhỏ tại bàn làm việc giúp da văn phòng không còn khô căng.',
-    products: ['neura-2', 'neura-13', 'neura-16'],
+    products: ['neura-2', 'neura-14', 'neura-16'],
     content: `
       <p>Điều hòa làm giảm độ ẩm không khí, khiến nước trên da bốc hơi nhanh. Những <strong>mẹo chăm sóc da khi ngồi điều hòa</strong> dưới đây dễ áp dụng ngay tại văn phòng.</p>
 
@@ -1576,7 +1576,7 @@ export const blogPosts = [
       <p>Đặt bình nước 1 lít trên bàn và uống từng ngụm mỗi giờ thay vì đợi khát.</p>
 
       <h2>5. Đắp mặt nạ cấp ẩm buổi tối</h2>
-      ${fig('/assets/images/catalog/neuraderm/neura-13.jpg', 'Mặt nạ cấp ẩm và sáng da Neuraderm Hydro Brightening Mask Pack')}
+      ${fig('/assets/images/catalog/neuraderm/neura-14.jpg', 'Mặt nạ nâng cơ và phục hồi Neuraderm M.BT Cream Lifting Mask')}
       <p>2 – 3 lần/tuần, mặt nạ giấy cấp ẩm giúp bù lại lượng nước da mất trong ngày.</p>
 
       <h2>6. Đừng chỉnh nhiệt độ quá thấp</h2>
@@ -1597,12 +1597,12 @@ export const blogPosts = [
     category: 'meo-lam-dep',
     date: '2026-11-04',
     readTime: 4,
-    cover: '/assets/images/catalog/neuraderm/neura-12.jpg',
+    cover: '/assets/images/catalog/neuraderm/neura-14.jpg',
     seoTitle: 'Mẹo ngủ đúng cách để da đẹp hơn mỗi sáng',
     metaDescription: 'Giấc ngủ ảnh hưởng trực tiếp đến làn da. Những mẹo ngủ đủ giấc đẹp da: giờ ngủ, vỏ gối, tư thế và routine trước khi ngủ.',
     title: 'Mẹo ngủ đúng cách để da đẹp hơn mỗi sáng',
     excerpt: 'Ban đêm là lúc da tái tạo mạnh nhất. Ngủ đúng cách là "liệu trình" miễn phí mà ai cũng nên tận dụng.',
-    products: ['neura-12', 'drbargo-3'],
+    products: ['neura-14', 'drbargo-3'],
     content: `
       <p>Khi ngủ, cơ thể tăng tiết hormone tăng trưởng, tăng lưu thông máu tới da và đẩy nhanh quá trình sửa chữa tế bào. Đó là lý do <strong>ngủ đủ giấc đẹp da</strong> không chỉ là lời khuyên suông.</p>
 
@@ -1610,7 +1610,7 @@ export const blogPosts = [
       <p>Thiếu ngủ làm tăng cortisol, gây viêm, nổi mụn và quầng thâm. Cố định giờ ngủ giúp da tái tạo ổn định.</p>
 
       <h2>2. Không bỏ skincare buổi tối</h2>
-      ${fig('/assets/images/catalog/neuraderm/neura-12.jpg', 'Mặt nạ kem nâng cơ Neuraderm Repair Lifting Cream Mask Pack dùng buổi tối')}
+      ${fig('/assets/images/catalog/neuraderm/neura-14.jpg', 'Mặt nạ kem nâng cơ Neuraderm M.BT Cream Lifting Mask dùng buổi tối')}
       <p>Làm sạch kỹ và dùng sản phẩm phục hồi, treatment buổi tối khi da hấp thụ tốt nhất. Xem <a href="#/blog/thu-tu-skincare-sang-toi">thứ tự skincare sáng tối</a>.</p>
 
       <h2>3. Thay vỏ gối thường xuyên</h2>
@@ -1878,12 +1878,12 @@ export const blogPosts = [
     category: 'xu-huong',
     date: '2026-10-27',
     readTime: 4,
-    cover: '/assets/images/catalog/neuraderm/neura-11.jpg',
+    cover: '/assets/images/catalog/neuraderm/neura-4.jpg',
     seoTitle: 'Mặt nạ sinh học Bio Cellulose: xu hướng spa tại nhà',
     metaDescription: 'Mặt nạ sinh học Bio Cellulose ôm sát da, giữ dưỡng chất tốt hơn mặt nạ giấy. Tìm hiểu ưu điểm, cách dùng và ai nên dùng mặt nạ sinh học.',
     title: 'Mặt nạ sinh học Bio Cellulose: xu hướng "spa tại nhà"',
     excerpt: 'Mỏng như lớp da thứ hai, ôm khít từng đường nét — mặt nạ sinh học đang thay thế dần mặt nạ giấy trong routine chăm sóc chuyên sâu.',
-    products: ['neura-11', 'neura-4', 'neura-15'],
+    products: ['neura-4', 'neura-14', 'neura-15'],
     content: `
       <p><strong>Mặt nạ sinh học Bio Cellulose</strong> được tạo từ sợi cellulose do vi khuẩn lên men (thường từ nước dừa), có cấu trúc siêu mịn giống "lớp da thứ hai". Đây là xu hướng mang trải nghiệm spa về nhà với chi phí hợp lý.</p>
 
@@ -1896,7 +1896,7 @@ export const blogPosts = [
       </ul>
 
       <h2>Ai nên dùng mặt nạ sinh học?</h2>
-      ${fig('/assets/images/catalog/neuraderm/neura-11.jpg', 'Mặt nạ chống lão hóa Neuraderm Age Defence Bio Mask Pack')}
+      ${fig('/assets/images/catalog/neuraderm/neura-4.jpg', 'Mặt nạ sinh học làm dịu Neuraderm Deep Calming Mask')}
       <ul>
         <li>Da khô, thiếu nước cần cấp ẩm sâu.</li>
         <li>Da vừa laser, peel cần làm dịu. Xem <a href="#/blog/cham-soc-da-sau-laser-peel">chăm sóc da sau laser, peel</a>.</li>

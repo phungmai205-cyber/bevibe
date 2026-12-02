@@ -6,7 +6,8 @@
  * and product costs through the same Apps Script web app (ORDER_ENDPOINT).
  * "Xem thử với dữ liệu mẫu" runs the whole page on generated data without touching the Sheet.
  */
-import { ORDER_ENDPOINT, ADMIN_DEFAULT_PASSWORD, fetchOrdersFromSupabase, updateOrderInSupabase } from './order-config.js';
+import { ORDER_ENDPOINT, updateOrderInSupabase } from './order-config.js';
+import { supabase } from './supabase-client.js';
 import { brandsData } from './translations.js';
 import { productPrices } from './prices.js';
 import { CATEGORY_DEFS, detectCategory } from './catalog-defs.js';
@@ -30,7 +31,8 @@ const TYPE_KEYS = { 'Khách lẻ': 'b2c', 'Khách sỉ': 'wholesale', 'Tư vấn
 const VIEWS = {
   'don-hang': { title: 'Đơn hàng', period: true },
   'khach-hang': { title: 'Khách hàng', period: true },
-  'huy-hoan': { title: 'Hủy & hoàn hàng', period: true },
+  'counselor': { title: 'Quản lý Counselor & Mã giảm 40%', period: true },
+  'huy-hoan': { title: 'Đổi trả & Hoàn hàng', period: true },
   'tiem-nang': { title: 'Khách tiềm năng', period: true },
   'chi-phi': { title: 'Chi phí & giá vốn', period: true },
   'bao-cao': { title: 'Báo cáo', period: true }
@@ -57,6 +59,69 @@ const FUNNEL = [
    Small helpers
    ========================================================================== */
 const $ = (sel, root = document) => root.querySelector(sel);
+
+
+const ROLE_LABELS = {
+  admin: 'Admin · Toàn quyền',
+  cskh: 'CSKH · Đơn & Khách hàng',
+  kho: 'Kho · Đóng gói & Xuất',
+  shipper: 'Shipper · Giao & Thu COD'
+};
+
+const ADMIN_FINANCE_KEY = 'bevibe_admin_finance_v1';
+
+function isAdminUser() {
+  return !!(state.demo || (state.staff && state.staff.role === 'admin'));
+}
+
+function loadAdminFinance() {
+  const saved = storeGet(localStorage, ADMIN_FINANCE_KEY, null);
+  return saved && typeof saved === 'object' ? saved : { pricing: {}, costs: {}, expenses: [], customProducts: [], customBrands: [] };
+}
+
+function saveAdminFinanceFromState() {
+  if (!state.data || state.demo) return;
+  storeSet(localStorage, ADMIN_FINANCE_KEY, {
+    pricing: state.data.pricing || {},
+    costs: state.data.costs || {},
+    expenses: state.data.expenses || [],
+    customProducts: state.data.customProducts || [],
+    customBrands: state.data.customBrands || []
+  });
+}
+
+function applyRoleNav(role) {
+  const nav = $('#admSidebar .adm-nav');
+  if (!nav) return;
+  const links = nav.querySelectorAll('a[data-view]');
+  const roleViews = {
+    admin: ['don-hang', 'khach-hang', 'counselor', 'huy-hoan', 'tiem-nang', 'chi-phi', 'bao-cao'],
+    cskh: ['don-hang', 'khach-hang', 'counselor', 'huy-hoan', 'tiem-nang'],
+    kho: ['don-hang'],
+    shipper: ['don-hang']
+  };
+  const allowed = roleViews[role] || roleViews.admin;
+  links.forEach((a) => {
+    const v = a.getAttribute('data-view');
+    a.hidden = !allowed.includes(v);
+  });
+  // Hide empty group headers when all links in a section are hidden for kho/shipper
+  nav.querySelectorAll('.adm-nav-section').forEach((sec) => {
+    let hasVisible = false;
+    let el = sec.nextElementSibling;
+    while (el && !el.classList.contains('adm-nav-section')) {
+      if (el.matches('a[data-view]') && !el.hidden) hasVisible = true;
+      el = el.nextElementSibling;
+    }
+    sec.hidden = !hasVisible;
+  });
+  const roleBadge = $('#admRoleBadge');
+  if (roleBadge) {
+    const label = ROLE_LABELS[role] || (state.demo ? 'Xem trước · Admin' : '');
+    roleBadge.hidden = !label;
+    roleBadge.textContent = label;
+  }
+}
 
 function esc(v) {
   return String(v == null ? '' : v).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
@@ -136,17 +201,26 @@ function typeKey(label) {
 const prefs = storeGet(localStorage, PREF_KEY, {});
 const state = {
   token: storeGet(sessionStorage, TOKEN_KEY, ''),
+  staff: null,
   demo: false,
   data: null,
   derived: null,
   view: DEFAULT_VIEW,
   period: { key: prefs.period || '30d', from: '', to: '' },
   funnelStage: 0,
+  returnsSubTab: '',
+  returnsFilterStatus: '',
+  returnRequests: [],
+  counselors: [],
+  counselorsByPhone: {},
+  counselorsByCode: {},
+  counselorsByCoupon: {},
   filters: {
     processing: { q: '', status: '', type: '', pay: '', payStatus: '', reason: '', page: 1 },
     success: { q: '', status: '', type: '', pay: '', payStatus: '', reason: '', page: 1 },
     failed: { q: '', status: '', type: '', pay: '', payStatus: '', reason: '', page: 1 },
     customers: { q: '', type: '', seg: '', mode: 'directory', page: 1 },
+    counselors: { q: '', status: '', page: 1 },
     leads: { q: '', status: '', source: '', page: 1 },
     pricing: { q: '', brand: '', show: '', page: 1 }
   }
@@ -158,8 +232,7 @@ const state = {
 async function api(action, payload = {}) {
   if (state.demo) return demoApi(action, payload);
   if (!ORDER_ENDPOINT) {
-    if (state.token === 'bevibe_admin_token_default') return { ok: true };
-    throw new Error('Chưa cấu hình ORDER_ENDPOINT trong assets/js/order-config.js.');
+        throw new Error('Chưa cấu hình ORDER_ENDPOINT trong assets/js/order-config.js.');
   }
   let res;
   try {
@@ -169,20 +242,17 @@ async function api(action, payload = {}) {
       body: JSON.stringify({ action, token: state.token, ...payload })
     });
   } catch (err) {
-    if (state.token === 'bevibe_admin_token_default') return { ok: true };
-    throw new Error('Không kết nối được hệ thống (Google Apps Script). Kiểm tra mạng hoặc bản triển khai mới nhất của Code.gs.');
+        throw new Error('Không kết nối được hệ thống (Google Apps Script). Kiểm tra mạng hoặc bản triển khai mới nhất của Code.gs.');
   }
   let json;
   try {
     json = await res.json();
   } catch (err) {
-    if (state.token === 'bevibe_admin_token_default') return { ok: true };
-    throw new Error('Hệ thống trả về dữ liệu không đọc được. Hãy triển khai lại Code.gs phiên bản mới (xem HUONG-DAN-ADMIN.md).');
+        throw new Error('Hệ thống trả về dữ liệu không đọc được. Hãy triển khai lại Code.gs phiên bản mới (xem HUONG-DAN-ADMIN.md).');
   }
   if (!json || !json.ok) {
-    if (state.token === 'bevibe_admin_token_default' && action !== 'admin.login') return { ok: true };
     const e = new Error((json && json.error) || 'Thao tác không thành công.');
-    if (json && json.auth) {
+    if (json && json.auth && !state.staff) {
       e.auth = true;
       signOut(true);
     }
@@ -215,7 +285,7 @@ function derive() {
     o.total = o.net + o.shipping;
     o.typeKey = typeKey(o.customerType);
     o.key = contactKey(o.phone, o.email, o.name, o.code);
-    o.items = itemsByCode[o.code] || [];
+    o.items = (itemsByCode[o.code] && itemsByCode[o.code].length) ? itemsByCode[o.code] : (Array.isArray(o.items) ? o.items : []);
     o.cogs = o.items.reduce((s, it) => s + (Number(d.costs[it.id]) || 0) * it.qty, 0);
   });
   d.orders.sort((a, b) => (b._date ? b._date.getTime() : 0) - (a._date ? a._date.getTime() : 0));
@@ -498,17 +568,43 @@ function render() {
   document.querySelectorAll('.adm-nav a').forEach((a) => a.classList.toggle('is-active', a.dataset.view === state.view));
   $('#admUpdated').textContent = `${state.demo ? 'Dữ liệu mẫu · ' : ''}Cập nhật ${fmtDateTime(state.data.generatedAt)}${def.period ? ` · ${periodLabel()}` : ''}`;
 
-  // New orders (chỉ đếm đơn đặt hàng thực tế)
+  // New orders & leads & returns
   const newOrders = state.data.orders.filter((o) => o.status === 'Mới').length;
   const newLeads = state.data.leads.filter((l) => l.status === 'Mới').length;
+  const pendingReturns = (state.returnRequests || []).filter((r) => r.status === 'cho_duyet').length;
   $('#admNewOrders').hidden = !newOrders;
   $('#admNewOrders').textContent = newOrders;
   $('#admNewLeads').hidden = !newLeads;
   $('#admNewLeads').textContent = newLeads;
+  const retBadge = $('#admNewReturns');
+  if (retBadge) {
+    retBadge.hidden = !pendingReturns;
+    retBadge.textContent = pendingReturns;
+  }
+  const cslBadge = $('#admCounselorCount');
+  if (cslBadge) {
+    const activeCsl = (state.counselors || []).filter((c) => c.active !== false).length;
+    cslBadge.hidden = !activeCsl;
+    cslBadge.textContent = activeCsl;
+  }
 
   updateNotificationUI();
+  const roleBadge = $('#admRoleBadge');
+  if (roleBadge) {
+    const roleKey = state.staff && state.staff.role ? state.staff.role : (state.demo ? 'admin' : '');
+    roleBadge.hidden = !roleKey;
+    roleBadge.textContent = ROLE_LABELS[roleKey] || '';
+  }
 
-  const views = { 'bao-cao': renderReport, 'don-hang': renderOrders, 'khach-hang': renderCustomers, 'huy-hoan': renderFailed, 'tiem-nang': renderLeads, 'chi-phi': renderCosts };
+  const views = {
+    'bao-cao': renderReport,
+    'don-hang': renderOrders,
+    'khach-hang': renderCustomers,
+    'counselor': renderCounselors,
+    'huy-hoan': renderFailed,
+    'tiem-nang': renderLeads,
+    'chi-phi': renderCosts
+  };
   content().innerHTML = views[state.view]();
 }
 
@@ -779,10 +875,11 @@ function renderReport() {
 /* ==========================================================================
    View: Đơn hàng
    ========================================================================== */
-// Each order lives in exactly one place depending on its status:
-//   processing → "Đơn hàng" · success → "Khách hàng" (Đơn thành công) · failed → "Hủy & hoàn hàng"
+// Order groups for views:
+//   processing → "Đơn hàng" (Toàn bộ đơn hàng + lọc theo trạng thái)
+//   success → "Khách hàng" (Đơn thành công) · failed → "Đổi trả & hoàn hàng"
 const ORDER_GROUPS = {
-  processing: { statuses: ['Mới', 'Đã xác nhận', 'Đang giao'], view: 'don-hang', label: 'Đơn hàng' },
+  processing: { statuses: ['Mới', 'Đã xác nhận', 'Đang giao', 'Hoàn tất', 'Đã hủy', 'Hoàn hàng'], view: 'don-hang', label: 'Đơn hàng' },
   success: { statuses: ['Hoàn tất'], view: 'khach-hang', label: 'Khách hàng' },
   failed: { statuses: FAILED_STATUSES, view: 'huy-hoan', label: 'Hủy & hoàn hàng' }
 };
@@ -960,11 +1057,12 @@ function renderOrderList(group, opts = {}) {
             <td>${chip(o.status, STATUS_CLASS[o.status])}</td>
             ${processing ? `
             <td>
+              ${(!FAILED_STATUSES.includes(o.status) && o.status !== 'Hoàn tất') ? `
               <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
                 ${o.status === 'Mới' ? `<button type="button" class="adm-btn adm-btn-ghost adm-btn-xs" data-act="quick-status-inline" data-code="${esc(o.code)}" data-status="Đã xác nhận" title="Xác nhận đơn">Duyệt</button>` : ''}
                 ${o.status === 'Đã xác nhận' ? `<button type="button" class="adm-btn adm-btn-ghost adm-btn-xs" data-act="quick-status-inline" data-code="${esc(o.code)}" data-status="Đang giao" title="Bàn giao đơn cho bưu tá / shipper">Giao hàng</button>` : ''}
                 <button type="button" class="adm-btn adm-btn-xs adm-btn-success" data-act="quick-complete-inline" data-code="${esc(o.code)}" title="Shipper đã giao xong và thu tiền COD (ghi nhận doanh thu)">✓ Thu tiền & Hoàn tất</button>
-              </div>
+              </div>` : `<span class="adm-muted" style="font-size:0.78rem;">${o.status === 'Hoàn tất' ? 'Đã chốt' : esc(o.status)}</span>`}
             </td>` : ''}
           </tr>`).join('')}</tbody>
       </table></div>${pager(list.length, page, group)}` : `<p class="adm-empty">${opts.empty || 'Không có đơn nào phù hợp.'}</p>`}
@@ -973,16 +1071,53 @@ function renderOrderList(group, opts = {}) {
 }
 
 function renderOrders() {
-  return renderOrderList('processing', {
-    note: 'Đơn hoàn tất chuyển sang mục Khách hàng, đơn hủy / hoàn chuyển sang mục Hủy & hoàn hàng',
-    empty: 'Không có đơn nào đang chờ xử lý.'
+  const pendingReturns = (state.returnRequests || []).filter((r) => r.status === 'cho_duyet').length;
+  const returnBanner = pendingReturns ? `
+    <div style="background:#fef2f2; border:1px solid #fecaca; border-radius:8px; padding:12px 16px; margin-bottom:16px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
+      <div style="display:flex; align-items:center; gap:10px;">
+        <span style="font-size:1.3rem;">⚠️</span>
+        <div>
+          <strong style="color:#b91c1c; font-size:0.95rem;">Có ${pendingReturns} yêu cầu đổi trả hàng mới từ khách cần duyệt!</strong>
+          <p style="margin:2px 0 0; font-size:0.85rem; color:#7f1d1d;">Khách hàng đã gửi yêu cầu đổi trả hoặc báo lỗi sản phẩm. Bấm nút bên phải để kiểm tra ngay.</p>
+        </div>
+      </div>
+      <a href="#/huy-hoan" class="adm-btn adm-btn-sm" style="background:#dc2626; color:#fff; text-decoration:none; padding:6px 14px; font-weight:700;" data-act="returns-subtab" data-subtab="returns">
+        Xem yêu cầu đổi trả (${pendingReturns}) →
+      </a>
+    </div>
+  ` : '';
+
+  return returnBanner + renderOrderList('processing', {
+    note: 'Toàn bộ đơn hàng trong hệ thống beVIBE',
+    empty: 'Chưa có đơn hàng nào trong hệ thống.'
   });
 }
 
 /* ==========================================================================
-   View: Hủy & hoàn hàng
+   View: Đổi trả & hoàn hàng
    ========================================================================== */
 function renderFailed() {
+  const pendingReturns = (state.returnRequests || []).filter((r) => r.status === 'cho_duyet').length;
+  if (!state.returnsSubTab && pendingReturns > 0) {
+    state.returnsSubTab = 'returns';
+  }
+  const subTab = state.returnsSubTab || (pendingReturns > 0 ? 'returns' : 'failed');
+
+  const tabsHtml = `
+    <div class="adm-tabs" role="tablist" style="margin-bottom: 20px;">
+      <button type="button" role="tab" class="adm-tab ${subTab === 'returns' ? 'is-active' : ''}" data-act="returns-subtab" data-subtab="returns">
+        <span>Yêu cầu đổi trả</span>
+        ${pendingReturns ? `<span style="display:inline-block;background:#dc2626;color:#fff;font-size:0.75rem;font-weight:700;padding:1px 7px;border-radius:10px;margin-left:6px;">${pendingReturns}</span>` : ''}
+      </button>
+      <button type="button" role="tab" class="adm-tab ${subTab === 'failed' ? 'is-active' : ''}" data-act="returns-subtab" data-subtab="failed">
+        <span>Đơn hủy &amp; hoàn</span>
+      </button>
+    </div>
+  `;
+
+  if (subTab === 'returns') {
+    return tabsHtml + renderReturnRequests();
+  }
   const f = state.filters.failed;
   const list = filteredOrders('failed');
   const byReason = {};
@@ -1008,7 +1143,206 @@ function renderFailed() {
         ${repeat.length ? `<ul class="adm-people adm-people-wide">${repeat.map(({ c, n, m }) => `<li><button type="button" class="adm-linkish" data-act="open-customer" data-key="${esc(c.key)}">${esc(c.name || c.phone)}</button><small>${esc(c.phone)} · ${m} đơn hủy / hoàn, ${n} lần hoàn hàng</small></li>`).join('')}</ul>` : '<p class="adm-empty">Chưa có khách nào hủy / hoàn nhiều lần.</p>'}
       </section>
     </div>`;
-  return renderOrderList('failed', { empty: 'Không có đơn hủy hoặc hoàn hàng trong khoảng thời gian này.', after });
+  return tabsHtml + renderOrderList('failed', { empty: 'Không có đơn hủy hoặc hoàn hàng trong khoảng thời gian này.', after });
+}
+
+function renderReturnRequests() {
+  const allReqs = state.returnRequests || [];
+  const currentFilter = state.returnsFilterStatus || '';
+
+  const counts = {
+    all: allReqs.length,
+    cho_duyet: allReqs.filter((r) => r.status === 'cho_duyet').length,
+    da_duyet: allReqs.filter((r) => r.status === 'da_duyet').length,
+    da_gui_bu: allReqs.filter((r) => r.status === 'da_gui_bu').length,
+    da_hoan_tien: allReqs.filter((r) => r.status === 'da_hoan_tien').length,
+    tu_choi: allReqs.filter((r) => r.status === 'tu_choi').length
+  };
+
+  const filtered = currentFilter ? allReqs.filter((r) => r.status === currentFilter) : allReqs;
+
+  const STATUS_PILLS = {
+    cho_duyet: { label: 'Chờ duyệt', color: '#b45309', bg: '#fef3c7' },
+    da_duyet: { label: 'Đã duyệt', color: '#1d4ed8', bg: '#eff6ff' },
+    da_gui_bu: { label: 'Đã gửi bù', color: '#15803d', bg: '#f0fdf4' },
+    da_hoan_tien: { label: 'Đã hoàn tiền', color: '#0f766e', bg: '#f0fdfa' },
+    tu_choi: { label: 'Từ chối', color: '#b91c1c', bg: '#fef2f2' }
+  };
+
+  const TYPE_NAMES = {
+    loi_san_pham: 'Lỗi / Vỡ / Thiếu (24h)',
+    doi_y: 'Đổi ý sản phẩm (5 ngày)',
+    kich_ung: 'Kích ứng da (Hoàn tiền)'
+  };
+
+  return `
+    <div class="adm-card" style="margin-bottom:20px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:16px;">
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="adm-btn adm-btn-sm ${!currentFilter ? 'adm-btn-primary' : 'adm-btn-ghost'}" data-act="returns-filter" data-status="">
+            Tất cả (${counts.all})
+          </button>
+          <button type="button" class="adm-btn adm-btn-sm ${currentFilter === 'cho_duyet' ? 'adm-btn-primary' : 'adm-btn-ghost'}" data-act="returns-filter" data-status="cho_duyet" style="${counts.cho_duyet ? 'font-weight:700;' : ''}">
+            Chờ duyệt (${counts.cho_duyet})
+          </button>
+          <button type="button" class="adm-btn adm-btn-sm ${currentFilter === 'da_duyet' ? 'adm-btn-primary' : 'adm-btn-ghost'}" data-act="returns-filter" data-status="da_duyet">
+            Đã duyệt (${counts.da_duyet})
+          </button>
+          <button type="button" class="adm-btn adm-btn-sm ${currentFilter === 'da_gui_bu' ? 'adm-btn-primary' : 'adm-btn-ghost'}" data-act="returns-filter" data-status="da_gui_bu">
+            Đã gửi bù (${counts.da_gui_bu})
+          </button>
+          <button type="button" class="adm-btn adm-btn-sm ${currentFilter === 'da_hoan_tien' ? 'adm-btn-primary' : 'adm-btn-ghost'}" data-act="returns-filter" data-status="da_hoan_tien">
+            Đã hoàn tiền (${counts.da_hoan_tien})
+          </button>
+          <button type="button" class="adm-btn adm-btn-sm ${currentFilter === 'tu_choi' ? 'adm-btn-primary' : 'adm-btn-ghost'}" data-act="returns-filter" data-status="tu_choi">
+            Từ chối (${counts.tu_choi})
+          </button>
+        </div>
+      </div>
+
+      ${!filtered.length ? `
+        <div class="adm-empty" style="padding:40px 20px; text-align:center;">
+          <p style="font-size:1.05rem; color:#6b7280;">Không có yêu cầu đổi trả nào trong mục này.</p>
+        </div>
+      ` : `
+        <div style="overflow-x:auto;">
+          <table class="adm-table" style="width:100%; border-collapse:collapse;">
+            <thead>
+              <tr>
+                <th style="width:70px;">Mã Y/C</th>
+                <th style="width:110px;">Mã đơn</th>
+                <th style="width:150px;">Khách hàng</th>
+                <th style="width:140px;">Loại yêu cầu</th>
+                <th>Lý do & Minh chứng</th>
+                <th style="width:150px;">Tài khoản hoàn tiền</th>
+                <th style="width:110px;">Trạng thái</th>
+                <th style="width:170px; text-align:right;">Thao tác</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${filtered.map((r) => {
+                const pill = STATUS_PILLS[r.status] || { label: r.status, color: '#4b5563', bg: '#f3f4f6' };
+                const photos = Array.isArray(r.photos) ? r.photos : [];
+                return `
+                  <tr>
+                    <td><strong>#${r.id}</strong><br><small style="color:#6b7280;">${fmtDate(r.created_at)}</small></td>
+                    <td><button type="button" class="adm-linkish" data-act="open-order" data-code="${esc(r.order_code)}"><b>${esc(r.order_code)}</b></button></td>
+                    <td>
+                      <strong>${esc(r.customer_name || 'Khách hàng')}</strong><br>
+                      <small><a href="tel:${esc(r.phone)}">${esc(r.phone)}</a></small>
+                    </td>
+                    <td>
+                      <span style="font-size:0.78rem; font-weight:600; padding:2px 6px; border-radius:4px; background:#f1f5f9; color:#334155;">
+                        ${TYPE_NAMES[r.request_type] || r.request_type}
+                      </span>
+                    </td>
+                    <td>
+                      <div style="font-size:0.86rem; color:#1f2937; margin-bottom:4px;">${esc(r.reason)}</div>
+                      ${photos.length ? `
+                        <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:4px;">
+                          ${photos.map((url, i) => `
+                            <a href="${esc(url)}" target="_blank" rel="noopener noreferrer" title="Bấm để xem ảnh phóng to">
+                              <img src="${esc(url)}" alt="Ảnh minh chứng ${i+1}" style="width:38px; height:38px; object-fit:cover; border-radius:4px; border:1px solid #cbd5e1;">
+                            </a>
+                          `).join('')}
+                        </div>
+                      ` : ''}
+                      ${r.staff_note ? `<div style="margin-top:4px; font-size:0.8rem; color:#0369a1; background:#f0f9ff; padding:2px 6px; border-radius:4px;">💬 Ghi chú: ${esc(r.staff_note)}</div>` : ''}
+                    </td>
+                    <td>
+                      ${r.bank_account ? `
+                        <div style="font-size:0.82rem; line-height:1.4;">
+                          <strong>${esc(r.bank_name || '')}</strong><br>
+                          STK: <code>${esc(r.bank_account)}</code><br>
+                          Tên: ${esc(r.bank_owner || '')}
+                        </div>
+                      ` : '<span style="color:#9ca3af; font-size:0.82rem;">—</span>'}
+                    </td>
+                    <td>
+                      <span style="display:inline-block; font-size:0.78rem; font-weight:700; padding:3px 8px; border-radius:12px; color:${pill.color}; background:${pill.bg};">
+                        ${pill.label}
+                      </span>
+                    </td>
+                    <td style="text-align:right;">
+                      <div style="display:flex; gap:4px; justify-content:flex-end; flex-wrap:wrap;">
+                        ${r.status === 'cho_duyet' ? `
+                          <button type="button" class="adm-btn adm-btn-sm adm-btn-primary" data-act="resolve-return" data-id="${r.id}" data-status="da_duyet" title="Duyệt yêu cầu">
+                            ✓ Duyệt
+                          </button>
+                          <button type="button" class="adm-btn adm-btn-sm adm-btn-ghost" data-act="resolve-return" data-id="${r.id}" data-status="tu_choi" style="color:#dc2626;" title="Từ chối yêu cầu">
+                            ✕ Từ chối
+                          </button>
+                        ` : ''}
+                        ${r.status === 'da_duyet' ? `
+                          ${(r.request_type === 'loi_san_pham' || r.request_type === 'doi_y') ? `
+                            <button type="button" class="adm-btn adm-btn-sm adm-btn-success" data-act="resolve-return" data-id="${r.id}" data-status="da_gui_bu" title="Xác nhận đã gửi hàng bù / đổi cho khách">
+                              🚚 Đã gửi bù
+                            </button>
+                          ` : ''}
+                          ${(r.request_type === 'kich_ung' || r.request_type === 'doi_y' || r.bank_account) ? `
+                            <button type="button" class="adm-btn adm-btn-sm adm-btn-success" data-act="resolve-return" data-id="${r.id}" data-status="da_hoan_tien" title="Xác nhận đã chuyển khoản hoàn tiền">
+                              💰 Đã hoàn tiền
+                            </button>
+                          ` : ''}
+                          <button type="button" class="adm-btn adm-btn-sm adm-btn-ghost" data-act="resolve-return" data-id="${r.id}" data-status="tu_choi" style="color:#dc2626;" title="Từ chối yêu cầu">
+                            ✕ Từ chối
+                          </button>
+                        ` : ''}
+                        ${(r.status === 'da_gui_bu' || r.status === 'da_hoan_tien' || r.status === 'tu_choi') ? `
+                          <small style="color:#6b7280;">Hoàn tất</small>
+                        ` : ''}
+                      </div>
+                    </td>
+                  </tr>
+                `;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+      `}
+    </div>
+  `;
+}
+
+async function resolveReturnAction(reqId, status) {
+  const req = (state.returnRequests || []).find((r) => String(r.id) === String(reqId));
+  if (!req) return;
+
+  let note = '';
+  if (status === 'tu_choi') {
+    const reason = window.prompt(`Lý do từ chối yêu cầu đổi trả #${reqId}:`);
+    if (reason === null) return;
+    note = reason.trim();
+  } else if (status === 'da_gui_bu') {
+    const info = window.prompt(`Nhập mã vận đơn / thông tin gửi bù cho yêu cầu #${reqId}:`);
+    if (info === null) return;
+    note = info.trim();
+  } else if (status === 'da_hoan_tien') {
+    const info = window.prompt(`Nhập mã giao dịch chuyển khoản hoàn tiền cho yêu cầu #${reqId}:`);
+    if (info === null) return;
+    note = info.trim();
+  } else {
+    const c = window.confirm(`Xác nhận DUYỆT yêu cầu đổi trả #${reqId} của đơn ${req.order_code}?`);
+    if (!c) return;
+  }
+
+  try {
+    const { data, error } = await supabase.rpc('staff_resolve_return', {
+      p_request_id: Number(reqId),
+      p_status: status,
+      p_note: note
+    });
+
+    if (error) {
+      toast(error.message || 'Lỗi xử lý đổi trả', true);
+      return;
+    }
+
+    toast(`Đã cập nhật yêu cầu đổi trả #${reqId} thành công! ✓`);
+    await loadData(false);
+  } catch (err) {
+    toast(err.message || 'Lỗi kết nối máy chủ', true);
+  }
 }
 
 function orderDrawer(code) {
@@ -1035,6 +1369,7 @@ function orderDrawer(code) {
       <section class="adm-d-section">
         <h3>Khách hàng</h3>
         <p><b>${esc(o.name)}</b> · ${esc(o.customerType)}${o.org ? ` – ${esc(o.org)}` : ''}</p>
+        ${(o.counselorCode || o.couponCode) ? `<p style="margin:6px 0;"><span class="adm-chip adm-chip-confirmed">💎 Counselor ${esc(o.counselorCode || '')}${o.couponCode ? ` · Mã ${esc(o.couponCode)}` : ''}</span></p>` : ''}
         <p><a href="tel:${esc(tel)}">${esc(o.phone)}</a> · <a href="https://zalo.me/${esc(tel)}" target="_blank" rel="noopener noreferrer">Zalo</a>${o.email ? ` · <a href="mailto:${esc(o.email)}">${esc(o.email)}</a>` : ''}</p>
         <p>${esc([o.address, o.district, o.city].filter(Boolean).join(', '))}</p>
         ${o.account ? `<p class="adm-muted">Tài khoản: ${esc(o.account)}</p>` : ''}
@@ -1076,13 +1411,16 @@ function orderDrawer(code) {
         <p class="adm-error" data-order-error hidden></p>
       </section>
 
-      <div class="adm-d-actions">
-        ${o.status === 'Mới' ? '<button type="button" class="adm-btn adm-btn-ghost" data-act="quick-status" data-status="Đã xác nhận">Xác nhận đơn</button>' : ''}
-        ${o.status === 'Đã xác nhận' ? '<button type="button" class="adm-btn adm-btn-ghost" data-act="quick-status" data-status="Đang giao">Chuyển sang đang giao</button>' : ''}
-        ${o.status !== 'Hoàn tất' && !isFailed ? '<button type="button" class="adm-btn adm-btn-success" data-act="quick-complete-drawer" style="font-weight:700">✓ Đã thu tiền & Hoàn tất</button>' : ''}
-        ${o.status === 'Mới' || o.status === 'Đã xác nhận' ? '<button type="button" class="adm-btn adm-btn-danger" data-act="mark-failed" data-status="Đã hủy">Hủy đơn</button>' : ''}
-        ${o.status === 'Đang giao' ? '<button type="button" class="adm-btn adm-btn-danger" data-act="mark-failed" data-status="Hoàn hàng" data-reason="Khách không nhận hàng khi giao">Khách không nhận (hoàn hàng)</button>' : ''}
-        <button type="submit" class="adm-btn adm-btn-primary">Lưu thay đổi</button>
+      <div class="adm-d-actions adm-d-actions-split">
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+          ${o.status === 'Mới' ? '<button type="button" class="adm-btn adm-btn-ghost" data-act="quick-status" data-status="Đã xác nhận">Xác nhận đơn</button>' : ''}
+          ${o.status === 'Đã xác nhận' ? '<button type="button" class="adm-btn adm-btn-ghost" data-act="quick-status" data-status="Đang giao">Chuyển sang đang giao</button>' : ''}
+          ${o.status !== 'Hoàn tất' && !isFailed ? '<button type="button" class="adm-btn adm-btn-success" data-act="quick-complete-drawer" style="font-weight:700">✓ Đã thu tiền & Hoàn tất</button>' : ''}
+          ${o.status === 'Mới' || o.status === 'Đã xác nhận' ? '<button type="button" class="adm-btn adm-btn-danger" data-act="mark-failed" data-status="Đã hủy">Hủy đơn</button>' : ''}
+          ${o.status === 'Đang giao' ? '<button type="button" class="adm-btn adm-btn-danger" data-act="mark-failed" data-status="Hoàn hàng" data-reason="Khách không nhận hàng khi giao">Khách không nhận (hoàn hàng)</button>' : ''}
+          <button type="submit" class="adm-btn adm-btn-primary">Lưu thay đổi</button>
+        </div>
+        ${isAdminUser() ? `<button type="button" class="adm-btn adm-btn-danger-outline adm-btn-sm" data-act="delete-order" data-code="${esc(o.code)}" title="Xóa vĩnh viễn đơn test này khỏi Admin &amp; Supabase">🗑️ Xóa đơn này</button>` : ''}
       </div>
       ${o.updatedAt ? `<p class="adm-fineprint">Cập nhật lần cuối ${fmtDateTime(o.updatedAt)}</p>` : ''}
     </form>`);
@@ -1099,6 +1437,132 @@ function markFailed(form, status, reason) {
   err.textContent = sel.value ? 'Kiểm tra lý do rồi bấm "Lưu thay đổi".' : 'Chọn lý do rồi bấm "Lưu thay đổi".';
   err.hidden = false;
   sel.focus();
+}
+
+function mapLegacyToOrderStatus(legacyStatus) {
+  switch (legacyStatus) {
+    case 'Mới': return 'cho_xac_nhan';
+    case 'Đã xác nhận': return 'da_xac_nhan';
+    case 'Đang giao': return 'shop_dang_giao';
+    case 'Hoàn tất': return 'giao_thanh_cong';
+    case 'Đã hủy': return 'da_huy';
+    case 'Hoàn hàng': return 'dang_hoan';
+    default: return 'da_xac_nhan';
+  }
+}
+
+function mapOrderStatusToLegacy(orderStatus) {
+  switch (orderStatus) {
+    case 'cho_xac_nhan':
+    case 'khong_lien_lac':
+      return 'Mới';
+    case 'da_xac_nhan':
+    case 'dang_dong_goi':
+    case 'cho_giao':
+      return 'Đã xác nhận';
+    case 'shop_dang_giao':
+    case 'da_gui_van_chuyen':
+    case 'dang_giao_grab':
+    case 'giao_that_bai':
+      return 'Đang giao';
+    case 'giao_thanh_cong':
+      return 'Hoàn tất';
+    case 'da_huy':
+      return 'Đã hủy';
+    case 'dang_hoan':
+    case 'da_hoan':
+      return 'Hoàn hàng';
+    default:
+      return 'Mới';
+  }
+}
+
+async function syncOrderStatusToSupabase(o, targetLegacyStatus, extraFields = {}) {
+  let orderId = o.sbId;
+  if (!orderId && o.code) {
+    try {
+      const { data: found } = await supabase.from('orders').select('id, order_status').eq('code', o.code).maybeSingle();
+      if (found && found.id) {
+        orderId = found.id;
+        o.sbId = found.id;
+        if (found.order_status) o.order_status = found.order_status;
+      }
+    } catch (e) {}
+  }
+  if (!orderId) return;
+
+  const targetOrderStatus = extraFields.order_status || mapLegacyToOrderStatus(targetLegacyStatus);
+
+  // 1. Thử gọi RPC staff_transition để đúng quy trình
+  let transitionSuccess = false;
+  try {
+    const { data: rpcRes, error: rpcErr } = await supabase.rpc('staff_transition', {
+      p_order_id: Number(orderId),
+      p_to: targetOrderStatus,
+      p_data: {
+        reason: extraFields.failReason || extraFields.reason || '',
+        ...extraFields
+      }
+    });
+
+    if (!rpcErr) {
+      transitionSuccess = true;
+    } else {
+      console.warn('staff_transition rpc warning:', rpcErr);
+    }
+  } catch (e) {
+    console.warn('staff_transition exception:', e);
+  }
+
+  // 2. Luôn đồng bộ đầy đủ các trường đã chỉnh sửa (trạng thái, thanh toán, giảm giá, ship, ghi chú, loại khách) lên Supabase
+  const updatePayload = {
+    order_status: targetOrderStatus,
+    status: targetLegacyStatus,
+    updated_at: new Date().toISOString()
+  };
+  if (extraFields.payStatus) updatePayload.pay_status = extraFields.payStatus;
+  if (targetOrderStatus === 'da_xac_nhan') {
+    updatePayload.confirmed_at = new Date().toISOString();
+  }
+  if (targetOrderStatus === 'giao_thanh_cong') {
+    if (!extraFields.payStatus || extraFields.payStatus === 'Chưa thanh toán') {
+      updatePayload.pay_status = 'Đã thanh toán';
+    }
+  }
+  if (extraFields.failReason !== undefined) {
+    updatePayload.fail_reason = extraFields.failReason || '';
+  }
+  if (typeof extraFields.discount === 'number') {
+    updatePayload.discount = extraFields.discount;
+  }
+  if (typeof extraFields.shippingFee === 'number') {
+    updatePayload.shipping_fee = extraFields.shippingFee;
+  }
+  if (typeof extraFields.totalAmount === 'number') {
+    updatePayload.total_amount = extraFields.totalAmount;
+  }
+  if (extraFields.customerType) {
+    updatePayload.customer_type = extraFields.customerType;
+  }
+  if (extraFields.internalNote !== undefined) {
+    updatePayload.internal_note = extraFields.internalNote;
+  }
+
+  const { error: updErr } = await supabase
+    .from('orders')
+    .update(updatePayload)
+    .eq('id', Number(orderId));
+
+  if (updErr) {
+    console.error('Lỗi direct update orders:', updErr);
+    if (!transitionSuccess) {
+      throw new Error(updErr.message || 'Lỗi cập nhật đơn hàng trên Supabase');
+    }
+  }
+
+  // Cập nhật trạng thái trong bộ nhớ
+  o.order_status = targetOrderStatus;
+  o.status = targetLegacyStatus;
 }
 
 async function saveOrder(form, overrides = {}) {
@@ -1130,14 +1594,36 @@ async function saveOrder(form, overrides = {}) {
   const btns = form.querySelectorAll('button');
   btns.forEach((b) => { b.disabled = true; });
   try {
-    if (o.sbId) {
-      await updateOrderInSupabase(o.sbId, { status: fields.status, pay_status: fields.payStatus }).catch(() => {});
+    const nextNet = Math.max(0, (Number(o.subtotal) || 0) - fields.discount);
+    const nextTotal = nextNet + fields.shipping;
+    if (!state.demo) {
+      if (!o.sbId && o.code) {
+        try {
+          const { data: found } = await supabase.from('orders').select('id').eq('code', o.code).maybeSingle();
+          if (found && found.id) o.sbId = found.id;
+        } catch (e) {}
+      }
+      if (o.sbId) {
+        await syncOrderStatusToSupabase(o, fields.status, {
+          payStatus: fields.payStatus,
+          failReason: fields.failReason,
+          discount: fields.discount,
+          shippingFee: fields.shipping,
+          totalAmount: nextTotal,
+          customerType: fields.customerType,
+          internalNote: fields.internalNote
+        });
+      } else {
+        await api('admin.updateOrder', { code, fields }).catch(() => {});
+      }
+    } else {
+      await api('admin.updateOrder', { code, fields });
     }
-    await api('admin.updateOrder', { code, fields }).catch(() => {});
     Object.assign(o, {
       status: fields.status, payStatus: fields.payStatus, shipping: fields.shipping, discount: fields.discount,
       internalNote: fields.internalNote, failReason: fields.failReason,
       customerType: state.data.options.customerTypes[fields.customerType] || o.customerType,
+      typeKey: fields.customerType || o.typeKey,
       updatedAt: new Date().toISOString()
     });
     derive();
@@ -1166,21 +1652,22 @@ async function quickCompleteOrder(code) {
   toast(`✓ Đã thu tiền & hoàn tất đơn ${code}! Doanh thu +${money(o.net)} đã được ghi nhận.`);
 
   try {
-    if (o.sbId) {
-      await updateOrderInSupabase(o.sbId, { status: 'Hoàn tất', pay_status: 'Đã thanh toán' }).catch(() => {});
+    if (!state.demo) {
+      await syncOrderStatusToSupabase(o, 'Hoàn tất', { payStatus: 'Đã thanh toán', failReason: '' });
+    } else {
+      await api('admin.updateOrder', {
+        code,
+        fields: {
+          status: 'Hoàn tất',
+          payStatus: 'Đã thanh toán',
+          customerType: o.typeKey,
+          shipping: o.shipping || 0,
+          discount: o.discount || 0,
+          internalNote: o.internalNote || '',
+          failReason: ''
+        }
+      });
     }
-    await api('admin.updateOrder', {
-      code,
-      fields: {
-        status: 'Hoàn tất',
-        payStatus: 'Đã thanh toán',
-        customerType: o.typeKey,
-        shipping: o.shipping || 0,
-        discount: o.discount || 0,
-        internalNote: o.internalNote || '',
-        failReason: ''
-      }
-    }).catch(() => {});
   } catch (err) {
     o.status = oldStatus;
     o.payStatus = oldPayStatus;
@@ -1201,21 +1688,22 @@ async function quickStatusOrder(code, newStatus) {
   toast(`Đã cập nhật đơn ${code} sang "${newStatus}"`);
 
   try {
-    if (o.sbId) {
-      await updateOrderInSupabase(o.sbId, { status: newStatus }).catch(() => {});
+    if (!state.demo) {
+      await syncOrderStatusToSupabase(o, newStatus);
+    } else {
+      await api('admin.updateOrder', {
+        code,
+        fields: {
+          status: newStatus,
+          payStatus: o.payStatus,
+          customerType: o.typeKey,
+          shipping: o.shipping || 0,
+          discount: o.discount || 0,
+          internalNote: o.internalNote || '',
+          failReason: ''
+        }
+      });
     }
-    await api('admin.updateOrder', {
-      code,
-      fields: {
-        status: newStatus,
-        payStatus: o.payStatus,
-        customerType: o.typeKey,
-        shipping: o.shipping || 0,
-        discount: o.discount || 0,
-        internalNote: o.internalNote || '',
-        failReason: ''
-      }
-    }).catch(() => {});
   } catch (err) {
     o.status = oldStatus;
     derive();
@@ -1413,6 +1901,429 @@ function customerDrawer(key) {
 }
 
 /* ==========================================================================
+   View: Quản lý Counselor & Mã giảm giá 40% (Liên kết 2 chiều Supabase)
+   ========================================================================== */
+function normPhoneAdmin(p) {
+  let d = String(p || '').replace(/[^\d]/g, '');
+  if (d.startsWith('84') && d.length >= 10) d = '0' + d.slice(2);
+  return d;
+}
+
+function normCounselorCodeAdmin(c) {
+  return String(c || '').trim().toUpperCase().replace(/[\s\-_]/g, '');
+}
+
+function genCoupon40Admin() {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let suffix = '';
+  for (let i = 0; i < 6; i++) suffix += chars.charAt(Math.floor(Math.random() * chars.length));
+  return `BV40-${suffix}`;
+}
+
+function counselorStatsMap(range) {
+  const map = new Map();
+  const list = state.counselors || [];
+  list.forEach((c) => {
+    const code = normCounselorCodeAdmin(c.code);
+    if (!code) return;
+    map.set(code, {
+      counselor: c,
+      orders: [],
+      doneOrders: [],
+      validOrders: [],
+      failedOrders: [],
+      products: {},
+      totalQty: 0,
+      gmv: 0,
+      discount: 0,
+      revenue: 0,
+      doneRevenue: 0
+    });
+  });
+
+  const ordersInPeriod = (state.data?.orders || []).filter((o) => inRange(o._date, range));
+  ordersInPeriod.forEach((o) => {
+    let cCode = normCounselorCodeAdmin(o.counselorCode || '');
+    if (!cCode && o.couponCode) {
+      const hit = (state.counselorsByCoupon || {})[String(o.couponCode).trim().toUpperCase()];
+      if (hit) cCode = normCounselorCodeAdmin(hit.code);
+    }
+    if (!cCode && o.typeKey === 'consultant') {
+      const p = normPhoneAdmin(o.phone);
+      if (p && (state.counselorsByPhone || {})[p]) cCode = normCounselorCodeAdmin(state.counselorsByPhone[p]);
+      else if (o.org) {
+        const m = String(o.org).match(/\b(BV\d{4,8})\b/i);
+        if (m) cCode = normCounselorCodeAdmin(m[1]);
+      }
+    }
+    if (!cCode || !map.has(cCode)) return;
+    const st = map.get(cCode);
+    st.orders.push(o);
+    if (FAILED_STATUSES.includes(o.status)) {
+      st.failedOrders.push(o);
+      return;
+    }
+    st.validOrders.push(o);
+    const sub = Number(o.subtotal) || (Number(o.total) + Number(o.discount || 0)) || 0;
+    const disc = Number(o.discount) || 0;
+    const net = Number(o.net ?? Math.max(0, sub - disc)) || Number(o.total) || 0;
+    st.gmv += sub;
+    st.discount += disc;
+    st.revenue += net;
+    if (o.status === 'Hoàn tất') {
+      st.doneOrders.push(o);
+      st.doneRevenue += net;
+    }
+    if (Array.isArray(o.items) && o.items.length) {
+      o.items.forEach((it) => {
+        const pname = it.name || it.id || 'Sản phẩm';
+        const qty = Number(it.qty) || 1;
+        const price = Number(it.price || it.unit_price) || 0;
+        const pRow = st.products[pname] || (st.products[pname] = { name: pname, qty: 0, gmv: 0, net: 0, orders: 0 });
+        pRow.qty += qty;
+        pRow.gmv += price * qty;
+        pRow.orders += 1;
+        st.totalQty += qty;
+      });
+    } else if (o.products) {
+      const pname = String(o.products).slice(0, 70);
+      const pRow = st.products[pname] || (st.products[pname] = { name: pname, qty: 0, gmv: 0, net: 0, orders: 0 });
+      pRow.qty += 1;
+      pRow.gmv += sub;
+      pRow.orders += 1;
+      st.totalQty += 1;
+    }
+  });
+  return map;
+}
+
+function renderCounselors() {
+  const range = periodRange();
+  const f = state.filters.counselors || (state.filters.counselors = { q: '', status: '', page: 1 });
+  const statsMap = counselorStatsMap(range);
+  const allStats = Array.from(statsMap.values());
+
+  const q = String(f.q || '').trim().toLowerCase();
+  const filtered = allStats.filter((st) => {
+    const c = st.counselor;
+    if (f.status === 'active' && c.active === false) return false;
+    if (f.status === 'inactive' && c.active !== false) return false;
+    if (!q) return true;
+    return [c.code, c.name, c.phone, c.email, c.couponCode, c.region, c.level].some((v) =>
+      String(v || '').toLowerCase().includes(q)
+    );
+  }).sort((a, b) => b.revenue - a.revenue || b.validOrders.length - a.validOrders.length);
+
+  const activeCount = allStats.filter((st) => st.counselor.grantedByAdmin && st.counselor.active !== false).length;
+  const totalOrders = filtered.reduce((s, st) => s + st.validOrders.length, 0);
+  const totalDone = filtered.reduce((s, st) => s + st.doneOrders.length, 0);
+  const totalQty = filtered.reduce((s, st) => s + st.totalQty, 0);
+  const totalGmv = filtered.reduce((s, st) => s + st.gmv, 0);
+  const totalDiscount = filtered.reduce((s, st) => s + st.discount, 0);
+  const totalRev = filtered.reduce((s, st) => s + st.revenue, 0);
+
+  // Tổng hợp sản phẩm bán chạy qua toàn hệ thống Counselor
+  const prodTotals = {};
+  filtered.forEach((st) => {
+    Object.values(st.products).forEach((p) => {
+      const row = prodTotals[p.name] || (prodTotals[p.name] = { name: p.name, qty: 0, gmv: 0, orders: 0 });
+      row.qty += p.qty;
+      row.gmv += p.gmv;
+      row.orders += p.orders;
+    });
+  });
+  const topProducts = Object.values(prodTotals).sort((a, b) => b.qty - a.qty || b.gmv - a.gmv).slice(0, 12);
+
+  return `
+    <section class="adm-kpis adm-kpis-5">
+      ${kpi('Tổng Counselor', `${activeCount}/${allStats.length}`, 'Đang kích hoạt / Tổng cộng', 'primary')}
+      ${kpi('Đơn hàng bán được', totalOrders, `${totalDone} đơn đã hoàn tất`)}
+      ${kpi('Sản phẩm đã bán', totalQty, `Qua ${topProducts.length} dòng sản phẩm`)}
+      ${kpi('Tổng giảm giá (40%)', money(totalDiscount), `Trên GMV ${money(totalGmv)}`)}
+      ${kpi('Doanh thu thực thu', money(totalRev), `Kỳ lọc: ${periodLabel()}`, 'good')}
+    </section>
+
+    <section class="adm-card">
+      <div class="adm-card-head" style="margin-bottom:14px;">
+        <div>
+          <h2>Quản lý Mã Counselor, Tài khoản &amp; Doanh thu</h2>
+          <p class="adm-muted">Chỉ tài khoản do Admin tạo hoặc cấp quyền tại đây mới hiển thị giao diện &amp; mã giảm giá 40% khi đăng nhập; mọi đơn đặt bằng mã tự ghi nhận doanh thu về hệ thống.</p>
+        </div>
+        <button type="button" class="adm-btn adm-btn-primary adm-btn-sm" data-act="add-counselor">+ Tạo Counselor &amp; Mã 40%</button>
+      </div>
+
+      <div class="adm-toolbar" data-scope="counselors">
+        <input type="search" data-filter="q" value="${esc(f.q)}" placeholder="Tìm tên, SĐT, email, mã BV..., mã giảm giá BV40-..." aria-label="Tìm Counselor">
+        ${select('status', f.status, [['active', 'Đang kích hoạt'], ['inactive', 'Đã tạm khóa']], 'Mọi trạng thái')}
+      </div>
+
+      ${filtered.length ? `
+      <div class="adm-table-wrap"><table class="adm-table">
+        <thead>
+          <tr>
+            <th>Tài khoản Counselor</th>
+            <th>Mã Counselor &amp; Mã giảm giá</th>
+            <th class="num">Đơn bán được</th>
+            <th>Sản phẩm đã bán</th>
+            <th class="num">Doanh thu (Thực thu)</th>
+            <th>Trạng thái</th>
+            <th style="text-align:right;">Thao tác</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${filtered.map((st) => {
+            const c = st.counselor;
+            const tel = String(c.phone || '').replace(/[^\d+]/g, '');
+            const cpn = c.couponCode || `BV40-${c.code}`;
+            const pctVal = Number(c.couponDiscountPct) || 40;
+            const prodList = Object.values(st.products).sort((a, b) => b.qty - a.qty).slice(0, 3);
+            return `
+            <tr data-act="open-counselor" data-code="${esc(c.code)}" tabindex="0">
+              <td>
+                <span class="adm-cell-main">${esc(c.name || c.code)}</span>
+                <small>
+                  ${c.phone ? `<a href="tel:${esc(tel)}" onclick="event.stopPropagation()">${esc(c.phone)}</a> · <a href="https://zalo.me/${esc(tel)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">Zalo</a>` : '—'}
+                  ${c.email ? ` · ${esc(c.email)}` : ''}
+                </small>
+                <small>${esc(c.region || 'Toàn quốc')} · ${c.hasAccount ? '✅ Đã có tài khoản' : 'Chưa liên kết TK'}</small>
+              </td>
+              <td>
+                <span class="adm-chip adm-chip-confirmed" style="font-weight:800;">${esc(c.code)}</span>
+                <div style="margin-top:4px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;" onclick="event.stopPropagation()">
+                  <code style="background:#fef3c7;color:#92400e;border:1px dashed #d97706;padding:2px 6px;border-radius:4px;font-weight:700;">${esc(cpn)}</code>
+                  <span class="adm-muted">-${pctVal}%</span>
+                  <button type="button" class="adm-btn adm-btn-ghost adm-btn-xs" data-act="copy-counselor-coupon" data-coupon="${esc(cpn)}" title="Sao chép mã giảm giá">Copy</button>
+                </div>
+              </td>
+              <td class="num">
+                <b>${st.validOrders.length}</b>
+                <small>${st.doneOrders.length} hoàn tất${st.failedOrders.length ? ` · ${st.failedOrders.length} hủy` : ''}</small>
+              </td>
+              <td class="adm-products-cell">
+                <b>${st.totalQty} sp</b>
+                ${prodList.map((p) => `<span>${esc(p.name)} <b>×${p.qty}</b></span>`).join('')}
+              </td>
+              <td class="num">
+                <b style="color:#166534;">${money(st.revenue)}</b>
+                <small>Gốc: ${money(st.gmv)}${st.discount ? ` · Giảm: -${money(st.discount)}` : ''}</small>
+              </td>
+              <td>${chip(
+                !c.grantedByAdmin ? 'Chưa cấp quyền' : (c.active !== false ? 'Hoạt động' : 'Tạm khóa'),
+                c.grantedByAdmin && c.active !== false ? 'done' : 'cancelled'
+              )}</td>
+              <td style="text-align:right;" onclick="event.stopPropagation()">
+                <div style="display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap;">
+                  <button type="button" class="adm-btn adm-btn-ghost adm-btn-xs" data-act="open-counselor" data-code="${esc(c.code)}">Sửa / Chi tiết</button>
+                  <button type="button" class="adm-btn adm-btn-ghost adm-btn-xs" data-act="toggle-counselor-active" data-code="${esc(c.code)}">${!c.grantedByAdmin ? 'Cấp quyền &amp; Mở' : (c.active !== false ? 'Khóa mã' : 'Mở mã')}</button>
+                </div>
+              </td>
+            </tr>`;
+          }).join('')}
+        </tbody>
+      </table></div>` : `<p class="adm-empty">Chưa có Counselor nào khớp bộ lọc. Nhấn "+ Tạo Counselor mới" và nhập SĐT tài khoản khách để cấp quyền Counselor &amp; mã giảm 40%.</p>`}
+    </section>
+
+    <section class="adm-card" style="margin-top:18px;">
+      <div class="adm-card-head">
+        <div>
+          <h2>Sản phẩm bán qua mã Counselor (${periodLabel()})</h2>
+          <p class="adm-muted">Tổng hợp số lượng và doanh số niêm yết của từng sản phẩm do hệ thống Counselor tiêu thụ</p>
+        </div>
+      </div>
+      ${topProducts.length ? `
+      <div class="adm-table-wrap"><table class="adm-table">
+        <thead><tr><th>Sản phẩm</th><th class="num">Lượt đơn</th><th class="num">Số lượng đã bán</th><th class="num">Giá trị niêm yết (GMV)</th></tr></thead>
+        <tbody>
+          ${topProducts.map((p) => `
+            <tr>
+              <td><b>${esc(p.name)}</b></td>
+              <td class="num">${p.orders}</td>
+              <td class="num"><b>${p.qty}</b></td>
+              <td class="num">${money(p.gmv)}</td>
+            </tr>`).join('')}
+        </tbody>
+      </table></div>` : `<p class="adm-empty">Chưa có sản phẩm nào bán qua mã Counselor trong khoảng thời gian này.</p>`}
+    </section>
+  `;
+}
+
+function counselorDrawer(code = '') {
+  const range = periodRange();
+  const statsMap = counselorStatsMap(range);
+  const norm = normCounselorCodeAdmin(code);
+  const existing = norm && statsMap.has(norm) ? statsMap.get(norm) : null;
+  const c = existing ? existing.counselor : {
+    code: '',
+    name: '',
+    phone: '',
+    email: '',
+    region: 'Toàn quốc',
+    level: 'Tập sự ⭐',
+    couponCode: genCoupon40Admin(),
+    couponDiscountPct: 40,
+    active: true
+  };
+  const isNew = !existing;
+  const prods = existing ? Object.values(existing.products).sort((a, b) => b.qty - a.qty) : [];
+
+  openDrawer(`
+    <form class="adm-counselor-form" data-is-new="${isNew ? '1' : '0'}" autocomplete="off">
+      <h2>${isNew ? 'Tạo Counselor &amp; Mã giảm 40%' : `Counselor ${esc(c.code)}`}</h2>
+      <p class="adm-muted">${isNew ? 'Nhập đúng SĐT / Email tài khoản của Counselor. Khi họ đăng nhập sẽ tự hiện mã này; đơn đặt bằng mã sẽ tự ghi nhận doanh thu tại đây.' : `Tham gia: ${esc(c.joinDate || fmtDate(c.createdAt) || '—')}${c.customerId ? ` · Tài khoản: ${esc(c.customerId)}` : ''}`}</p>
+
+      ${existing ? `
+        <div class="adm-kpis adm-kpis-3 adm-kpis-compact" style="margin-bottom:14px;">
+          ${kpi('Đơn bán được', existing.validOrders.length, `${existing.doneOrders.length} hoàn tất`)}
+          ${kpi('Sản phẩm đã bán', existing.totalQty, `${prods.length} loại`)}
+          ${kpi('Doanh thu thực thu', money(existing.revenue), `Giảm -${money(existing.discount)}`, 'good')}
+        </div>
+      ` : ''}
+
+      <section class="adm-d-section">
+        <h3>Thông tin tài khoản &amp; Mã giảm giá</h3>
+        <div class="adm-d-grid">
+          <label class="adm-field"><span>Mã Counselor (tự sinh nếu trống)</span><input name="code" value="${esc(c.code)}" placeholder="vd: BV123456" ${isNew ? '' : 'readonly'}></label>
+          <label class="adm-field"><span>Họ và tên *</span><input name="name" value="${esc(c.name)}" required></label>
+          <label class="adm-field"><span>Số điện thoại *</span><input name="phone" value="${esc(c.phone)}" required></label>
+          <label class="adm-field"><span>Email tài khoản</span><input type="email" name="email" value="${esc(c.email || '')}"></label>
+          <label class="adm-field"><span>Khu vực</span><input name="region" value="${esc(c.region || 'Toàn quốc')}"></label>
+          <label class="adm-field"><span>Cấp bậc</span><input name="level" value="${esc(c.level || 'Tập sự ⭐')}"></label>
+          <label class="adm-field">
+            <span>Mã giảm giá riêng *</span>
+            <div style="display:flex;gap:6px;">
+              <input name="coupon_code" value="${esc(c.couponCode || '')}" style="font-weight:700;text-transform:uppercase;" required>
+              <button type="button" class="adm-btn adm-btn-ghost adm-btn-xs" data-act="regen-counselor-coupon" title="Tạo mã ngẫu nhiên mới">Đổi mã</button>
+            </div>
+          </label>
+          <label class="adm-field"><span>% Giảm giá (mặc định 40%)</span><input type="number" name="coupon_discount_pct" min="1" max="90" value="${Number(c.couponDiscountPct) || 40}" required></label>
+        </div>
+        <label style="display:inline-flex;align-items:center;gap:8px;margin-top:8px;font-size:0.9rem;cursor:pointer;">
+          <input type="checkbox" name="active" ${c.active !== false ? 'checked' : ''}>
+          <span>Kích hoạt mã giảm giá này trên Website</span>
+        </label>
+      </section>
+
+      <div class="adm-d-actions adm-d-actions-split" style="margin-bottom:16px;">
+        <button type="submit" class="adm-btn adm-btn-primary">${isNew ? 'Tạo Counselor &amp; Đồng bộ' : 'Lưu thay đổi'}</button>
+        ${!isNew && isAdminUser() ? `<button type="button" class="adm-btn adm-btn-danger-outline adm-btn-sm" data-act="delete-counselor" data-code="${esc(c.code)}">🗑️ Xóa Counselor này</button>` : ''}
+      </div>
+
+      ${existing ? `
+        <section class="adm-d-section">
+          <h3>Sản phẩm đã bán (${prods.length})</h3>
+          ${prods.length ? `<table class="adm-mini-table">${prods.map((p) => `<tr><td>${esc(p.name)}</td><td>×${p.qty}</td><td class="num">${money(p.gmv)}</td></tr>`).join('')}</table>` : '<p class="adm-muted">Chưa có sản phẩm nào bán qua mã này.</p>'}
+        </section>
+        <section class="adm-d-section">
+          <h3>Đơn hàng sử dụng mã (${existing.orders.length})</h3>
+          ${existing.orders.length ? `<table class="adm-mini-table">${existing.orders.map((o) => `<tr class="adm-click" data-act="open-order" data-code="${esc(o.code)}"><td><b>${esc(o.code)}</b><small>${esc(o.name)} · ${fmtDateTime(o._date)}</small></td><td>${chip(o.status, STATUS_CLASS[o.status])}</td><td class="num">${money(o.total)}</td></tr>`).join('')}</table>` : '<p class="adm-muted">Chưa có đơn hàng nào.</p>'}
+        </section>
+      ` : ''}
+    </form>
+  `);
+}
+
+async function saveCounselorAdmin(form) {
+  const fd = new FormData(form);
+  const payload = {
+    code: String(fd.get('code') || '').trim().toUpperCase(),
+    name: String(fd.get('name') || '').trim(),
+    phone: normPhoneAdmin(fd.get('phone') || ''),
+    email: String(fd.get('email') || '').trim().toLowerCase(),
+    region: String(fd.get('region') || 'Toàn quốc').trim(),
+    level: String(fd.get('level') || 'Tập sự ⭐').trim(),
+    coupon_code: String(fd.get('coupon_code') || '').trim().toUpperCase(),
+    coupon_discount_pct: Math.max(1, Math.min(90, Number(fd.get('coupon_discount_pct')) || 40)),
+    active: !!form.querySelector('[name="active"]')?.checked
+  };
+  const btn = form.querySelector('button[type="submit"]');
+  if (btn) btn.disabled = true;
+  try {
+    let savedOk = false;
+    try {
+      const { data, error } = await supabase.rpc('admin_upsert_counselor', { p: payload });
+      if (!error && data && data.ok) {
+        savedOk = true;
+      } else if (!error && data && data.error) {
+        toast(data.error, true);
+        return;
+      }
+    } catch (e) {}
+
+    if (!savedOk) {
+      const code = payload.code || `BV${String(Date.now()).slice(-6)}`;
+      const rowData = {
+        code,
+        name: payload.name,
+        phone: payload.phone,
+        email: payload.email,
+        region: payload.region,
+        level: payload.level,
+        coupon_code: payload.coupon_code || genCoupon40Admin(),
+        coupon_discount_pct: payload.coupon_discount_pct,
+        discount_rate: Number((payload.coupon_discount_pct / 100).toFixed(2)),
+        active: payload.active,
+        granted_by_admin: true
+      };
+      let { error: upErr } = await supabase.from('counselors').upsert(rowData, { onConflict: 'code' });
+      if (upErr && /granted_by_admin/i.test(String(upErr.message || ''))) {
+        const { granted_by_admin, ...compatRow } = rowData;
+        const retry = await supabase.from('counselors').upsert(compatRow, { onConflict: 'code' });
+        upErr = retry.error;
+      }
+      if (upErr) throw upErr;
+    }
+
+    toast('Đã lưu & cấp quyền Counselor lên hệ thống ✓');
+    closeDrawer();
+    await loadData(false);
+  } catch (err) {
+    toast(err.message || 'Không thể lưu Counselor.', true);
+  } finally {
+    if (btn && btn.isConnected) btn.disabled = false;
+  }
+}
+
+async function toggleCounselorActive(code) {
+  const norm = normCounselorCodeAdmin(code);
+  const c = (state.counselors || []).find((x) => normCounselorCodeAdmin(x.code) === norm);
+  if (!c) return;
+  const nextActive = !c.grantedByAdmin ? true : (c.active === false);
+  try {
+    let ok = false;
+    try {
+      const { data, error } = await supabase.rpc('admin_upsert_counselor', {
+        p: {
+          code: c.code,
+          name: c.name,
+          phone: normPhoneAdmin(c.phone),
+          email: c.email || '',
+          region: c.region || 'Toàn quốc',
+          level: c.level || 'Tập sự ⭐',
+          coupon_code: c.couponCode,
+          coupon_discount_pct: Number(c.couponDiscountPct) || 40,
+          active: nextActive
+        }
+      });
+      if (!error && data && data.ok) ok = true;
+    } catch (e) {}
+
+    if (!ok) {
+      const patch = nextActive ? { active: true, granted_by_admin: true } : { active: false };
+      let { error: updErr } = await supabase.from('counselors').update(patch).eq('code', c.code);
+      if (updErr && /granted_by_admin/i.test(String(updErr.message || ''))) {
+        const retry = await supabase.from('counselors').update({ active: nextActive }).eq('code', c.code);
+        updErr = retry.error;
+      }
+      if (updErr) throw updErr;
+    }
+    toast(nextActive ? `Đã cấp quyền & kích hoạt mã ${c.couponCode} ✓` : `Đã tạm khóa mã ${c.couponCode}`);
+    await loadData(false);
+  } catch (err) {
+    toast(err.message || 'Không thể cập nhật trạng thái Counselor.', true);
+  }
+}
+
+/* ==========================================================================
    View: Khách tiềm năng
    ========================================================================== */
 const DEFAULT_LEAD_SOURCES = ['Gọi điện', 'Zalo', 'Facebook / Instagram', 'TikTok', 'Khách giới thiệu', 'Hội chợ / sự kiện', 'Khách đến trực tiếp', 'Tư vấn viên giới thiệu', 'Khác'];
@@ -1459,6 +2370,16 @@ function findExisting(phone, email) {
   return key ? state.derived.customerByKey[key] : null;
 }
 
+function mapLeadSourceToDb(src) {
+  const s = String(src || '').toLowerCase();
+  if (s.includes('gọi') || s.includes('hotline')) return 'hotline';
+  if (s.includes('zalo')) return 'zalo';
+  if (s.includes('facebook') || s.includes('instagram') || s.includes('tiktok')) return 'fanpage';
+  if (s.includes('trực tiếp')) return 'store';
+  if (s.includes('tư vấn viên')) return 'counselor';
+  return 'website';
+}
+
 async function addLead(form) {
   const fd = new FormData(form);
   const lead = Object.fromEntries(['name', 'phone', 'email', 'org', 'source', 'status', 'interest', 'note', 'internalNote', 'consultant'].map((k) => [k, String(fd.get(k) || '').trim()]));
@@ -1490,16 +2411,56 @@ async function addLead(form) {
   const btn = form.querySelector('button[type="submit"]');
   btn.disabled = true;
   try {
-    const res = await api('admin.addLead', { lead: { ...lead, phone: digits } });
+    let addedId = `LD${Date.now()}`;
+    let addedTime = new Date().toISOString();
+    let addedSbId = null;
+    const leadType = `Nhập tay – ${lead.source}`;
+
+    if (state.demo) {
+      const res = await api('admin.addLead', { lead: { ...lead, phone: digits } });
+      addedId = res.id;
+      addedTime = res.time || addedTime;
+    } else {
+      const { data: inserted, error: insErr } = await supabase
+        .from('orders')
+        .insert({
+          code: null,
+          order_status: null,
+          source: mapLeadSourceToDb(lead.source),
+          order_type: leadType,
+          customer_type: 'b2c',
+          customer_name: lead.name,
+          phone: digits || '',
+          email: lead.email || '',
+          clinic_or_spa: lead.org || '',
+          collaboration_need: lead.interest || '',
+          note: lead.note || '',
+          internal_note: lead.internalNote || '',
+          status: lead.status || 'Mới',
+          subtotal: 0,
+          shipping_fee: 0,
+          discount: 0,
+          total_amount: 0
+        })
+        .select('id, created_at')
+        .single();
+      if (insErr) throw insErr;
+      if (inserted && inserted.id) {
+        addedSbId = inserted.id;
+        addedId = `LD${inserted.id}`;
+        addedTime = inserted.created_at || addedTime;
+      }
+    }
+
     state.data.leads.push({
-      time: res.time || new Date().toISOString(), id: res.id, status: lead.status, type: res.type || `Nhập tay – ${lead.source}`,
-      name: lead.name, phone: res.phone || digits, email: lead.email, org: lead.org, interest: lead.interest, note: lead.note, internalNote: lead.internalNote,
+      time: addedTime, id: addedId, sbId: addedSbId, status: lead.status, type: leadType,
+      name: lead.name, phone: digits, email: lead.email, org: lead.org, interest: lead.interest, note: lead.note, internalNote: lead.internalNote,
       consultant: lead.consultant, closedAt: lead.status === LEAD_WAITING ? new Date().toISOString() : ''
     });
     derive();
     state.filters.leads.page = 1;
     // Same phone / e-mail as an order → this person is a buyer: the request shows in "Đơn hàng"
-    const added = state.data.leads.find((x) => x.id === res.id);
+    const added = state.data.leads.find((x) => x.id === addedId);
     const isBuyer = added && added.converted;
     // Make sure the new lead is visible: it was created today
     if (!isBuyer && !inRange(new Date(), periodRange())) { state.period.key = '30d'; $('#admPeriod').value = '30d'; }
@@ -1510,7 +2471,7 @@ async function addLead(form) {
       : `Đã thêm khách tiềm năng ${lead.name}`);
   } catch (e) {
     btn.disabled = false;
-    if (!e.auth) fail(e.message);
+    fail(e.message || 'Không lưu được khách tiềm năng.');
   }
 }
 
@@ -1589,7 +2550,10 @@ function leadDrawer(id) {
         ${l.status === LEAD_WAITING ? `<p class="adm-note adm-note-warn">Đã chốt${l.closedAt ? ` ngày ${fmtDate(l.closedAt)}` : ''}, đang chờ khách đặt đơn trên website. Nhắc khách dùng đúng số ${esc(l.phone || l.email)} khi đặt để hệ thống nhận ra.</p>` : ''}
         <label class="adm-field"><span>Ghi chú nội bộ</span><textarea name="internalNote" rows="4" placeholder="Nội dung đã tư vấn, hẹn gọi lại…">${esc(l.internalNote)}</textarea></label>
       </section>
-      <div class="adm-d-actions"><button type="submit" class="adm-btn adm-btn-primary">Lưu</button></div>
+      <div class="adm-d-actions adm-d-actions-split">
+        <button type="submit" class="adm-btn adm-btn-primary">Lưu</button>
+        ${isAdminUser() ? `<button type="button" class="adm-btn adm-btn-danger-outline adm-btn-sm" data-act="delete-lead" data-id="${esc(l.id)}">🗑️ Xóa liên hệ này</button>` : ''}
+      </div>
     </form>`);
 }
 
@@ -1601,10 +2565,17 @@ async function saveLead(id, fields, form) {
   else if (fields.status && fields.status !== LEAD_WAITING && fields.status !== 'Đã mua') l.closedAt = '';
   derive();
   try {
-    if (l.sbId) {
-      updateOrderInSupabase(l.sbId, { status: fields.status }).catch(() => {});
+    if (state.demo) {
+      await api('admin.updateLead', { id, fields });
+    } else if (l.sbId) {
+      const upd = { updated_at: new Date().toISOString() };
+      if (fields.status !== undefined) upd.status = fields.status;
+      if (fields.internalNote !== undefined) upd.internal_note = fields.internalNote;
+      const { error } = await supabase.from('orders').update(upd).eq('id', Number(l.sbId));
+      if (error) throw error;
+    } else {
+      await api('admin.updateLead', { id, fields }).catch(() => {});
     }
-    await api('admin.updateLead', { id, fields });
     toast('Đã lưu khách tiềm năng');
     render();
     if (form) leadDrawer(id);
@@ -1612,7 +2583,7 @@ async function saveLead(id, fields, form) {
     Object.assign(l, before);
     derive();
     render();
-    if (!err.auth) toast(err.message, true);
+    toast(err.message || 'Không lưu được khách tiềm năng.', true);
   }
 }
 
@@ -1814,29 +2785,36 @@ async function saveProduct(form) {
   const btns = form.querySelectorAll('button');
   btns.forEach((b) => { b.disabled = true; });
   try {
-    const res = await api('admin.saveProduct', { product });
-    const saved = { ...product, id: res.id, updatedAt: new Date().toISOString() };
+    let savedId = id || `sp-${Date.now().toString(36)}`;
+    if (state.demo) {
+      const res = await api('admin.saveProduct', { product });
+      savedId = res.id;
+    } else {
+      await api('admin.saveProduct', { product }).then((r) => { if (r && r.id) savedId = r.id; }).catch(() => {});
+    }
+    const saved = { ...product, id: savedId, updatedAt: new Date().toISOString() };
     delete saved.pricing;
     const list = state.data.customProducts || (state.data.customProducts = []);
-    const i = list.findIndex((x) => x.id === res.id);
+    const i = list.findIndex((x) => x.id === savedId);
     if (i >= 0) list[i] = { ...list[i], ...saved }; else list.push(saved);
-    state.data.pricing = { ...(state.data.pricing || {}), [res.id]: { name, unit: product.spec, ...product.pricing } };
-    state.data.costs = { ...state.data.costs, [res.id]: product.pricing.cost };
+    state.data.pricing = { ...(state.data.pricing || {}), [savedId]: { name, unit: product.spec, ...product.pricing } };
+    state.data.costs = { ...state.data.costs, [savedId]: product.pricing.cost };
     if (!state.pricingDirty || !state.pricingDirty.size) {
       state.pricing = null;
     } else {
       // Unsaved edits in the price list: keep them and just put this product's row in
       const draftRow = {
-        id: res.id, brand: brandName(product.brandId), brandId: product.brandId, image: product.image, custom: true, visible: product.visible,
+        id: savedId, brand: brandName(product.brandId), brandId: product.brandId, image: product.image, custom: true, visible: product.visible,
         name, unit: product.spec, ...product.pricing
       };
-      const k = state.pricing.findIndex((x) => x.id === res.id);
+      const k = state.pricing.findIndex((x) => x.id === savedId);
       if (k >= 0) state.pricing[k] = draftRow; else state.pricing.push(draftRow);
     }
+    saveAdminFinanceFromState();
     derive();
     closeDrawer();
     render();
-    toast(id ? `Đã lưu ${name}` : `Đã thêm ${name} · khách thấy sản phẩm khi tải lại trang`);
+    toast(id ? `Đã lưu ${name}` : `Đã thêm ${name}`);
   } catch (e) {
     btns.forEach((b) => { b.disabled = false; });
     if (!e.auth) fail(e.message);
@@ -1856,15 +2834,22 @@ async function saveBrand(form) {
   const btn = form.querySelector('button[type="submit"]');
   btn.disabled = true;
   try {
-    const res = await api('admin.saveBrand', { brand });
+    let savedId = id || (name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || `brand-${Date.now()}`);
+    if (state.demo) {
+      const res = await api('admin.saveBrand', { brand });
+      savedId = res.id;
+    } else {
+      await api('admin.saveBrand', { brand }).then((r) => { if (r && r.id) savedId = r.id; }).catch(() => {});
+    }
     const list = state.data.customBrands || (state.data.customBrands = []);
-    const i = list.findIndex((x) => x.id === res.id);
-    const saved = { ...brand, id: res.id };
+    const i = list.findIndex((x) => x.id === savedId);
+    const saved = { ...brand, id: savedId };
     if (i >= 0) list[i] = { ...list[i], ...saved }; else list.push(saved);
-    state.filters.pricing.brand = res.id;
+    state.filters.pricing.brand = savedId;
+    saveAdminFinanceFromState();
     closeDrawer();
     render();
-    toast(id ? `Đã lưu thương hiệu ${name}` : `Đã thêm thương hiệu ${name} · bấm "+ Thêm sản phẩm" để thêm sản phẩm`);
+    toast(id ? `Đã lưu thương hiệu ${name}` : `Đã thêm thương hiệu ${name}`);
   } catch (e) {
     btn.disabled = false;
     if (!e.auth) { err.textContent = e.message; err.hidden = false; }
@@ -1876,10 +2861,11 @@ async function toggleProduct(id) {
   if (!p) return;
   const pr = (state.pricing || []).find((x) => x.id === id) || {};
   try {
-    await api('admin.saveProduct', { product: { ...p, visible: !p.visible, pricing: { price: pr.price || 0, cost: pr.cost || 0, status: pr.status || 'Đang bán', salePrice: pr.salePrice || 0, saleFrom: pr.saleFrom || '', saleTo: pr.saleTo || '' } } });
+    await api('admin.saveProduct', { product: { ...p, visible: !p.visible, pricing: { price: pr.price || 0, cost: pr.cost || 0, status: pr.status || 'Đang bán', salePrice: pr.salePrice || 0, saleFrom: pr.saleFrom || '', saleTo: pr.saleTo || '' } } }).catch(() => {});
     p.visible = !p.visible;
     const row = (state.pricing || []).find((x) => x.id === id);
     if (row) row.visible = p.visible;
+    saveAdminFinanceFromState();
     render();
     toast(p.visible ? `Đã hiện ${p.name} trên website` : `Đã ẩn ${p.name} khỏi website`);
   } catch (e) {
@@ -1889,13 +2875,14 @@ async function toggleProduct(id) {
 
 async function deleteProduct(id) {
   const p = (state.data.customProducts || []).find((x) => x.id === id);
-  if (!p || !window.confirm(`Xóa sản phẩm "${p.name}"? Sản phẩm sẽ biến mất khỏi website. Đơn hàng cũ vẫn giữ nguyên.`)) return;
+  if (!p || !window.confirm(`Xóa sản phẩm "${p.name}"? Sản phẩm sẽ biến mất khỏi danh sách. Đơn hàng cũ vẫn giữ nguyên.`)) return;
   try {
-    await api('admin.deleteProduct', { id });
+    await api('admin.deleteProduct', { id }).catch(() => {});
     state.data.customProducts = state.data.customProducts.filter((x) => x.id !== id);
     if (state.data.pricing) delete state.data.pricing[id];
     if (!state.pricingDirty || !state.pricingDirty.size) state.pricing = null;
     else { state.pricing = state.pricing.filter((x) => x.id !== id); state.pricingDirty.delete(id); }
+    saveAdminFinanceFromState();
     closeDrawer();
     render();
     toast(`Đã xóa ${p.name}`);
@@ -1908,11 +2895,12 @@ async function deleteBrand(id) {
   const b = (state.data.customBrands || []).find((x) => x.id === id);
   if (!b) return;
   if ((state.data.customProducts || []).some((p) => p.brandId === id)) { toast('Thương hiệu này còn sản phẩm. Hãy xóa hoặc chuyển sản phẩm sang thương hiệu khác trước.', true); return; }
-  if (!window.confirm(`Xóa thương hiệu "${b.name}" khỏi website?`)) return;
+  if (!window.confirm(`Xóa thương hiệu "${b.name}"?`)) return;
   try {
-    await api('admin.deleteBrand', { id });
+    await api('admin.deleteBrand', { id }).catch(() => {});
     state.data.customBrands = state.data.customBrands.filter((x) => x.id !== id);
     state.filters.pricing.brand = '';
+    saveAdminFinanceFromState();
     render();
     toast(`Đã xóa thương hiệu ${b.name}`);
   } catch (e) {
@@ -2088,7 +3076,10 @@ function renderCosts() {
     </section>
 
     <section class="adm-card">
-      <div class="adm-card-head"><div><h2>Chi phí vận hành trong kỳ</h2><p class="adm-muted">${periodLabel()} · tổng ${money(total)} · nhập ở sheet "Chi phí" trong Google Sheet, dùng để tính lợi nhuận trong Báo cáo</p></div></div>
+      <div class="adm-card-head">
+        <div><h2>Chi phí vận hành trong kỳ</h2><p class="adm-muted">${periodLabel()} · tổng ${money(total)} · tính vào lợi nhuận ròng ở mục Báo cáo</p></div>
+        <button type="button" class="adm-btn adm-btn-primary adm-btn-sm" data-act="add-expense">+ Thêm khoản chi</button>
+      </div>
       ${expenses.length ? `<div class="adm-table-wrap adm-table-short"><table class="adm-table adm-table-plain">
         <thead><tr><th>Ngày</th><th>Hạng mục</th><th class="num">Số tiền</th><th></th></tr></thead>
         <tbody>${expenses.map((x) => `<tr><td>${fmtDate(x._date)}</td><td>${esc(x.category)}${x.note ? `<small>${esc(x.note)}</small>` : ''}</td><td class="num">${money(x.amount)}</td>
@@ -2131,17 +3122,161 @@ async function savePricing(form) {
   btn.textContent = 'Đang lưu…';
   try {
     const rows = state.pricing.map(({ brand, brandId, image, custom, visible, ...r }) => r);
-    await api('admin.savePricing', { rows });
+    const dirtyIds = Array.from(state.pricingDirty || []);
+    if (state.demo) {
+      await api('admin.savePricing', { rows });
+    } else {
+      // Best-effort sync active prices to Supabase products table + optional Apps Script
+      for (const r of rows) {
+        if (!dirtyIds.includes(r.id)) continue;
+        try {
+          await supabase.from('products').update({
+            price: r.price || 0,
+            unit: r.unit || '',
+            active: r.status !== 'Ngừng bán',
+            updated_at: new Date().toISOString()
+          }).eq('id', r.id);
+        } catch (e) {}
+      }
+      await api('admin.savePricing', { rows }).catch(() => {});
+    }
     state.data.pricing = Object.fromEntries(rows.map((r) => [r.id, r]));
     state.data.costs = Object.fromEntries(rows.map((r) => [r.id, r.cost]));
+    saveAdminFinanceFromState();
     state.pricingDirty = new Set();
     derive();
     render();
-    toast('Đã lưu bảng giá · khách thấy giá mới khi tải lại trang');
+    toast('Đã lưu bảng giá & giá vốn');
   } catch (err) {
     btn.disabled = false;
     btn.textContent = 'Lưu bảng giá';
     if (!err.auth) toast(err.message, true);
+  }
+}
+
+function addExpenseDrawer() {
+  const cats = (state.data && state.data.options && state.data.options.expenseCategories) || ['Nhập hàng', 'Vận chuyển', 'Marketing / Quảng cáo', 'Nhân sự', 'Mặt bằng', 'Hoa hồng tư vấn viên', 'Khác'];
+  openDrawer(`
+    <form class="adm-expense-form" autocomplete="off">
+      <h2>Thêm khoản chi vận hành</h2>
+      <p class="adm-muted">Khoản chi được tính vào mục Báo cáo để đối chiếu lợi nhuận ròng theo kỳ.</p>
+      <section class="adm-d-section">
+        <div class="adm-d-grid">
+          <label class="adm-field"><span>Ngày chi *</span><input type="date" name="date" value="${ymd(new Date())}" required></label>
+          <label class="adm-field"><span>Hạng mục *</span><select name="category">${cats.map((c) => `<option>${esc(c)}</option>`).join('')}</select></label>
+        </div>
+        <label class="adm-field"><span>Số tiền (đ) *</span><input type="number" name="amount" min="1000" step="1000" placeholder="VD: 500000" required></label>
+        <label class="adm-field"><span>Ghi chú chi tiết</span><textarea name="note" rows="3" placeholder="VD: Chạy quảng cáo Facebook tháng 12, mua thùng carton…"></textarea></label>
+        <p class="adm-error" data-expense-error hidden></p>
+      </section>
+      <div class="adm-d-actions"><button type="submit" class="adm-btn adm-btn-primary">Lưu khoản chi</button></div>
+    </form>`);
+}
+
+async function addExpense(form) {
+  const fd = new FormData(form);
+  const err = form.querySelector('[data-expense-error]');
+  const fail = (m) => { err.textContent = m; err.hidden = false; };
+  const date = String(fd.get('date') || ymd(new Date()));
+  const category = String(fd.get('category') || 'Khác');
+  const amount = Math.round(Number(fd.get('amount')) || 0);
+  const note = String(fd.get('note') || '').trim();
+  if (!(amount > 0)) return fail('Vui lòng nhập số tiền lớn hơn 0.');
+
+  const btn = form.querySelector('button[type="submit"]');
+  btn.disabled = true;
+  try {
+    let id = `CP${Date.now()}`;
+    if (state.demo) {
+      const res = await api('admin.addExpense', { expense: { date, category, amount, note } });
+      id = res.id;
+    } else {
+      await api('admin.addExpense', { expense: { date, category, amount, note } }).then((r) => { if (r && r.id) id = r.id; }).catch(() => {});
+    }
+    state.data.expenses.unshift({
+      id,
+      date: `${date}T12:00:00+07:00`,
+      category,
+      amount,
+      note
+    });
+    saveAdminFinanceFromState();
+    derive();
+    closeDrawer();
+    render();
+    toast(`Đã thêm khoản chi ${category} (${money(amount)})`);
+  } catch (e) {
+    btn.disabled = false;
+    fail(e.message || 'Không lưu được khoản chi.');
+  }
+}
+
+async function deleteOrderAdmin(code) {
+  if (!isAdminUser()) { toast('Chỉ tài khoản Admin mới có quyền xóa đơn.', true); return; }
+  const o = state.data && state.data.orders.find((x) => x.code === code);
+  if (!o) return;
+  if (!window.confirm(`Xóa vĩnh viễn đơn ${code} (${o.name || 'Khách'})? Thao tác này dùng để dọn dữ liệu test và không thể hoàn tác.`)) return;
+
+  try {
+    if (!state.demo) {
+      if (o.sbId) {
+        try { await supabase.from('order_items').delete().eq('order_id', Number(o.sbId)); } catch (e) {}
+        try { await supabase.from('return_requests').delete().eq('order_code', code); } catch (e) {}
+        const { error } = await supabase.from('orders').delete().eq('id', Number(o.sbId));
+        if (error) throw error;
+      } else if (code) {
+        const { error } = await supabase.from('orders').delete().eq('code', code);
+        if (error) throw error;
+      }
+    }
+    state.data.orders = state.data.orders.filter((x) => x.code !== code);
+    derive();
+    render();
+    closeDrawer();
+    toast(`Đã xóa đơn ${code}`);
+  } catch (err) {
+    toast(`Không xóa được trên Supabase (${err.message || 'lỗi quyền'}). Bạn có thể dùng mục "Xóa dữ liệu test" để dọn sạch hoặc chạy SQL.`, true);
+  }
+}
+
+async function deleteLeadAdmin(id) {
+  if (!isAdminUser()) { toast('Chỉ tài khoản Admin mới có quyền xóa liên hệ.', true); return; }
+  const l = state.data && state.data.leads.find((x) => x.id === id);
+  if (!l) return;
+  if (!window.confirm(`Xóa khách tiềm năng "${l.name || l.phone || id}"?`)) return;
+
+  try {
+    if (!state.demo && l.sbId) {
+      const { error } = await supabase.from('orders').delete().eq('id', Number(l.sbId));
+      if (error) throw error;
+    }
+    state.data.leads = state.data.leads.filter((x) => x.id !== id);
+    derive();
+    render();
+    closeDrawer();
+    toast('Đã xóa khách tiềm năng');
+  } catch (err) {
+    toast(err.message || 'Không xóa được bản ghi này.', true);
+  }
+}
+
+async function deleteCounselorAdmin(code) {
+  if (!isAdminUser()) { toast('Chỉ tài khoản Admin mới có quyền xóa Counselor.', true); return; }
+  const norm = normCounselorCodeAdmin(code);
+  if (!norm) return;
+  if (!window.confirm(`Xóa hồ sơ & mã giảm 40% của Counselor ${norm}? Các đơn cũ giữ nguyên mã đã lưu, nhưng mã giảm sẽ ngừng hoạt động.`)) return;
+
+  try {
+    if (!state.demo) {
+      const { error } = await supabase.from('counselors').delete().eq('code', norm);
+      if (error) throw error;
+    }
+    state.counselors = (state.counselors || []).filter((c) => normCounselorCodeAdmin(c.code) !== norm);
+    closeDrawer();
+    if (state.demo) { derive(); render(); } else { await loadData(false); }
+    toast(`Đã xóa Counselor ${norm}`);
+  } catch (err) {
+    toast(err.message || 'Không thể xóa Counselor.', true);
   }
 }
 
@@ -2268,21 +3403,42 @@ function bindEvents() {
 
   const clickHandler = (e) => {
     const go = e.target.closest('[data-goto]');
-    if (go) { window.location.hash = `#/${go.dataset.goto}`; return; }
+    if (go) {
+      if (go.closest('#admDrawerBody')) closeDrawer();
+      window.location.hash = `#/${go.dataset.goto}`;
+      return;
+    }
     // The "Chuyển đổi" tick sits in a clickable row: ticking must not open the row
     if (e.target.closest('.adm-convert')) return;
     const el = e.target.closest('[data-act]');
     if (!el || el.matches('select')) return;
     const act = el.dataset.act;
-    if (act === 'open-order') orderDrawer(el.dataset.code);
+    if (act === 'delete-order') deleteOrderAdmin(el.dataset.code);
+    else if (act === 'delete-lead') deleteLeadAdmin(el.dataset.id);
+    else if (act === 'delete-counselor') deleteCounselorAdmin(el.dataset.code);
+    else if (act === 'add-expense') addExpenseDrawer();
+    else if (act === 'open-order') orderDrawer(el.dataset.code);
     else if (act === 'open-customer') customerDrawer(el.dataset.key);
-    else if (act === 'open-lead') leadDrawer(el.dataset.id);
+    else if (act === 'open-counselor') counselorDrawer(el.dataset.code);
+    else if (act === 'add-counselor') counselorDrawer('');
+    else if (act === 'toggle-counselor-active') toggleCounselorActive(el.dataset.code);
+    else if (act === 'copy-counselor-coupon') {
+      const cp = el.dataset.coupon || '';
+      if (cp && navigator.clipboard) navigator.clipboard.writeText(cp).catch(() => {});
+      toast(`Đã sao chép mã ${cp} ✓`);
+    } else if (act === 'regen-counselor-coupon') {
+      const inp = $('#admDrawerBody .adm-counselor-form [name="coupon_code"]');
+      if (inp) inp.value = genCoupon40Admin();
+    } else if (act === 'open-lead') leadDrawer(el.dataset.id);
     else if (act === 'type-tab') {
       state.filters[el.dataset.scope].type = el.dataset.type;
       state.filters[el.dataset.scope].page = 1;
       render();
     } else if (act === 'funnel-stage') { state.funnelStage = Number(el.dataset.stage); render(); }
     else if (act === 'page') { state.filters[el.dataset.scope].page = Number(el.dataset.page); render(); window.scrollTo(0, 0); }
+    else if (act === 'returns-subtab') { state.returnsSubTab = el.dataset.subtab; render(); }
+    else if (act === 'returns-filter') { state.returnsFilterStatus = el.dataset.status; render(); }
+    else if (act === 'resolve-return') { resolveReturnAction(el.dataset.id, el.dataset.status); }
     else if (act === 'export-orders') exportOrders(el.dataset.group);
     else if (act === 'filter-orders') {
       // Open the section that holds orders with this status, already filtered
@@ -2360,6 +3516,8 @@ function bindEvents() {
     e.preventDefault();
     const form = e.target;
     if (form.matches('.adm-order-form')) saveOrder(form);
+    else if (form.matches('.adm-counselor-form')) saveCounselorAdmin(form);
+    else if (form.matches('.adm-expense-form')) addExpense(form);
     else if (form.matches('.adm-pw-form')) changePassword(form);
     else if (form.matches('.adm-lead-add-form')) addLead(form);
     else if (form.matches('.adm-product-form')) saveProduct(form);
@@ -2418,32 +3576,27 @@ function passwordDrawer() {
         <p class="adm-error" data-pw-error hidden></p>
       </section>
       <div class="adm-d-actions"><button type="submit" class="adm-btn adm-btn-primary">Lưu mật khẩu mới</button></div>
-      <p class="adm-fineprint">Quên mật khẩu: mở Google Sheet nhận đơn → menu <b>beVIBE Admin</b> → <b>Đặt / đổi mật khẩu admin</b>.</p>
+      <p class="adm-fineprint">Quên mật khẩu: đặt lại qua Supabase Dashboard → Authentication → Users.</p>
     </form>`);
 }
 
 async function changePassword(form) {
   const fd = new FormData(form);
-  const current = String(fd.get('current') || '');
   const next = String(fd.get('next') || '');
   const err = form.querySelector('[data-pw-error]');
   const fail = (m) => { err.textContent = m; err.hidden = false; };
-  if (next.length < 8) return fail('Mật khẩu mới cần ít nhất 8 ký tự.');
+  if (next.length < 6) return fail('Mật khẩu mới cần ít nhất 6 ký tự.');
   if (next !== String(fd.get('confirm') || '')) return fail('Hai lần nhập mật khẩu mới không khớp.');
-  if (next === current) return fail('Mật khẩu mới phải khác mật khẩu hiện tại.');
   const btn = form.querySelector('button[type="submit"]');
   btn.disabled = true;
   try {
-    const res = await api('admin.changePassword', { currentPassword: current, newPassword: next });
-    if (res.token) {
-      state.token = res.token;
-      storeSet(sessionStorage, TOKEN_KEY, res.token);
-    }
+    const { error } = await supabase.auth.updateUser({ password: next });
+    if (error) throw error;
     closeDrawer();
-    toast('Đã đổi mật khẩu admin');
+    toast('Đã đổi mật khẩu thành công');
   } catch (e) {
     btn.disabled = false;
-    if (!e.auth) fail(e.message);
+    fail(e.message || 'Không đổi được mật khẩu.');
   }
 }
 
@@ -2451,8 +3604,13 @@ async function deleteExpense(id) {
   const x = state.data.expenses.find((e) => e.id === id);
   if (!x || !window.confirm(`Xóa khoản chi ${x.category} ${money(x.amount)} ngày ${fmtDate(x._date)}?`)) return;
   try {
-    await api('admin.deleteExpense', { id });
+    if (state.demo) {
+      await api('admin.deleteExpense', { id });
+    } else {
+      await api('admin.deleteExpense', { id }).catch(() => {});
+    }
     state.data.expenses = state.data.expenses.filter((e) => e.id !== id);
+    saveAdminFinanceFromState();
     derive();
     render();
     toast('Đã xóa khoản chi');
@@ -2474,9 +3632,12 @@ function showLogin(message) {
   setTimeout(() => $('#admPassword').focus(), 50);
 }
 
-function signOut(expired) {
-  if (state.token && !state.demo && !expired) api('admin.logout').catch(() => {});
+async function signOut(expired) {
+  try {
+    await supabase.auth.signOut();
+  } catch (e) {}
   state.token = '';
+  state.staff = null;
   state.data = null;
   state.demo = false;
   storeSet(sessionStorage, TOKEN_KEY, null);
@@ -2522,14 +3683,9 @@ function buildDefaultAdminData() {
 function mergeSupabaseRows(data, sbRows) {
   if (!Array.isArray(sbRows) || !data) return;
 
-  // 1. Chuẩn hóa: Mỗi một tài khoản Counselor chỉ có 1 mã số duy nhất
-  // và chỉ có Counselor là tư vấn viên mới có mã số; khách lẻ KHÔNG có mã số!
+  // 1. Chỉ ánh xạ SĐT → mã Counselor từ dữ liệu Counselor thực tế trong hệ thống (không hardcode dữ liệu test)
   const phoneToCounselorCode = {
-    '0364187238': 'BV0004', // Mã chính thức duy nhất của Thắm Nguyễn
-    '0352584505': 'BV0012',
-    '0912345678': 'BV0001',
-    '0987654321': 'BV0002',
-    '0903112233': 'BV0003'
+    ...(state.counselorsByPhone || {})
   };
 
   // Quét các bản ghi Supabase mới nhất để trích xuất mã số nếu số điện thoại chưa có trong danh mục
@@ -2544,20 +3700,31 @@ function mergeSupabaseRows(data, sbRows) {
   });
 
   sbRows.forEach((row) => {
-    // Bỏ qua dữ liệu test thủ công
-    if (row.order_type === 'TEST' || (row.customer_name && row.customer_name.toLowerCase().trim() === 'test')) {
+    // Bỏ qua bản ghi đánh dấu SKIP_MOCK hoặc log đăng nhập tài khoản không phải đơn hàng/liên hệ
+    if (row.order_type === 'SKIP_MOCK') {
+      return;
+    }
+    const otLower = String(row.order_type || '').toLowerCase();
+    if ((otLower.includes('đăng nhập') || otLower.includes('login')) && !row.code && !(Number(row.total_amount) > 0) && !row.order_status) {
       return;
     }
 
     const typeStr = String(row.order_type || '').toLowerCase();
-    const cleanPhone = String(row.phone || '').replace(/[^\d]/g, '');
-    const cslCode = phoneToCounselorCode[cleanPhone] || (typeStr.match(/\b(bv\d{4,8})\b/i) ? typeStr.match(/\b(bv\d{4,8})\b/i)[1].toUpperCase() : '');
+    const cleanPhone = normPhoneAdmin(row.phone || '');
+    const couponMatch = row.coupon_code ? (state.counselorsByCoupon || {})[String(row.coupon_code).trim().toUpperCase()] : null;
+    const explicitRetail = row.customer_type === 'b2c' && !row.coupon_code && !row.counselor_code && !typeStr.includes('counselor') && !typeStr.includes('tư vấn viên');
+    const cslCode = explicitRetail ? '' : normCounselorCodeAdmin(
+      row.counselor_code
+      || (couponMatch && couponMatch.code)
+      || phoneToCounselorCode[cleanPhone]
+      || (typeStr.match(/\b(bv\d{4,8})\b/i) ? typeStr.match(/\b(bv\d{4,8})\b/i)[1] : '')
+    );
 
-    // Phân loại tài khoản chính xác:
-    // - Counselor (Tư vấn viên): có mã BV hoặc order_type/clinic_or_spa là Counselor/Tư vấn viên
+    // Phân loại tài khoản:
+    // - Counselor (Tư vấn viên): có mã BV, coupon_code Counselor hoặc customer_type = 'consultant'
     // - Khách sỉ: Spa / Clinic / Đại lý hợp tác kinh doanh sỉ
     // - Khách lẻ: Khách hàng cá nhân mua sắm (không có mã số)
-    const isCounselor = !!cslCode || typeStr.includes('counselor') || typeStr.includes('tư vấn viên');
+    const isCounselor = !!cslCode || !!row.coupon_code || row.customer_type === 'consultant' || typeStr.includes('counselor') || typeStr.includes('tư vấn viên');
     const isWholesale = !isCounselor && (typeStr.includes('wholesale') || typeStr.includes('sỉ') || typeStr.includes('hợp tác') || typeStr.includes('đối tác') || typeStr.includes('spa') || typeStr.includes('clinic'));
 
     // Tên chuẩn hóa: chỉ Counselor mới có mã số dạng (BVxxxx); khách lẻ tuyệt đối không có mã số!
@@ -2569,15 +3736,50 @@ function mergeSupabaseRows(data, sbRows) {
     const addrParts = addr.split(',').map((s) => s.trim()).filter(Boolean);
     const city = addrParts.length > 1 ? addrParts[addrParts.length - 1] : addr;
 
-    // Đơn hàng thực tế: có số tiền total_amount > 0 hoặc là Đơn sỉ Counselor
-    const isRealOrder = (Number(row.total_amount) > 0) || typeStr.includes('đơn sỉ') || typeStr.includes('đơn đặt hàng');
+    // Chi tiết sản phẩm trong đơn nếu có
+    const rawItems = Array.isArray(row.order_items) ? row.order_items : [];
+    const items = rawItems.map((it) => {
+      const price = Number(it.unit_price) || 0;
+      const qty = Number(it.qty) || 1;
+      return {
+        id: it.product_id,
+        name: it.name,
+        unit: '',
+        price,
+        qty,
+        line: price * qty
+      };
+    });
+    const prodSummary = items.length
+      ? items.map((it) => `${it.name} ×${it.qty}`).join(', ')
+      : (row.collaboration_need || row.note || 'Sản phẩm beVIBE');
+
+    // Phân biệt đơn hàng thật vs khách tiềm năng / liên hệ (tránh DB default order_status phân loại nhầm)
+    const isExplicitLeadType = typeStr.startsWith('nhập tay') || typeStr.includes('đăng ký') || typeStr.includes('quên mã') || typeStr.includes('báo giá') || typeStr.includes('liên hệ') || typeStr.includes('tiềm năng');
+    const isRealOrder = !isExplicitLeadType && (!!row.code || (Number(row.total_amount) > 0) || typeStr.includes('đơn sỉ') || typeStr.includes('đơn đặt hàng') || !!row.order_status);
 
     if (isRealOrder) {
-      const code = `DH${row.id}`;
-      if (!data.orders.some((o) => o.code === code || (o.sbId && o.sbId === row.id))) {
+      const code = row.code || `DH${row.id}`;
+      let existing = data.orders.find((o) => o.code === code || (o.sbId && o.sbId === row.id) || (row.code && o.code === row.code));
+      if (existing) {
+        existing.sbId = row.id;
+        if (row.code) existing.code = row.code;
+        if (row.order_status) existing.order_status = row.order_status;
+        existing.status = row.status || mapOrderStatusToLegacy(row.order_status);
+        if (row.pay_status) existing.payStatus = row.pay_status;
+        if (row.fail_reason !== undefined) existing.failReason = row.fail_reason || '';
+        if (row.internal_note !== undefined) existing.internalNote = row.internal_note || '';
+        if (items.length) {
+          existing.items = items;
+          existing.products = prodSummary;
+        }
+      } else {
         const noteStr = String(row.note || '').toLowerCase();
-        const isBank = noteStr.includes('chuyển khoản') || noteStr.includes('chuyen khoan') || noteStr.includes('bank');
-        const subtotal = Number(row.total_amount) || 0;
+        const isBank = row.pay_method === 'bank' || noteStr.includes('chuyển khoản') || noteStr.includes('chuyen khoan') || noteStr.includes('bank');
+        const ship = Number(row.shipping_fee) || 0;
+        const disc = Number(row.discount) || 0;
+        const tot = Number(row.total_amount) || 0;
+        const sub = Number(row.subtotal) > 0 ? Number(row.subtotal) : Math.max(0, tot + disc - ship);
         const customerType = isCounselor ? 'Tư vấn viên' : isWholesale ? 'Khách sỉ' : 'Khách lẻ';
 
         data.orders.push({
@@ -2592,16 +3794,21 @@ function mergeSupabaseRows(data, sbRows) {
           org: isCounselor ? (cslCode || 'Counselor beVIBE') : (row.clinic_or_spa || ''),
           address: addr,
           city: city,
-          status: row.status || 'Mới',
+          status: row.status || mapOrderStatusToLegacy(row.order_status),
+          order_status: row.order_status || 'cho_xac_nhan',
+          failReason: row.fail_reason || '',
           pay: isBank ? 'bank' : 'cod',
           payStatus: row.pay_status || 'Chưa thanh toán',
-          subtotal: subtotal,
-          shipping: 0,
-          discount: 0,
-          total: subtotal,
-          products: row.collaboration_need || row.note || 'Sản phẩm beVIBE',
+          subtotal: sub,
+          shipping: ship,
+          discount: disc,
+          total: tot || Math.max(0, sub - disc + ship),
+          products: prodSummary,
           note: row.note || '',
-          items: [],
+          internalNote: row.internal_note || '',
+          items: items,
+          counselorCode: cslCode || row.counselor_code || '',
+          couponCode: row.coupon_code || '',
           sbId: row.id
         });
       }
@@ -2611,9 +3818,12 @@ function mergeSupabaseRows(data, sbRows) {
       if (!data.leads.some((l) => l.id === leadId || (l.sbId && l.sbId === row.id))) {
         let leadType = 'Đăng ký tài khoản';
         let buyerType = 'Khách lẻ';
-        let orgName = '';
+        let orgName = row.clinic_or_spa || '';
 
-        if (isCounselor) {
+        if (typeStr.startsWith('nhập tay')) {
+          leadType = row.order_type;
+          buyerType = isWholesale ? 'Khách sỉ' : 'Khách lẻ';
+        } else if (isCounselor) {
           buyerType = 'Tư vấn viên';
           leadType = typeStr.includes('quên') ? 'Quên mã Counselor' : 'Đăng ký Tư vấn viên';
           orgName = cslCode || 'Counselor beVIBE';
@@ -2624,7 +3834,6 @@ function mergeSupabaseRows(data, sbRows) {
         } else {
           buyerType = 'Khách lẻ';
           leadType = 'Đăng ký tài khoản';
-          orgName = '';
         }
 
         data.leads.push({
@@ -2643,7 +3852,7 @@ function mergeSupabaseRows(data, sbRows) {
           city: city,
           interest: row.collaboration_need || '',
           note: row.note || '',
-          internalNote: '',
+          internalNote: row.internal_note || '',
           sbId: row.id
         });
       }
@@ -2663,29 +3872,123 @@ async function loadData(manual) {
     data.leads = [];
     data.expenses = [];
 
-    // Optional: get live pricing / costs from Google Apps Script if available
+    // Fetch counselors + linked customer accounts + 40% coupons from Supabase
     try {
-      if (ORDER_ENDPOINT && state.token && state.token !== 'bevibe_admin_token_default') {
-        const gasData = await api('admin.data');
-        if (gasData) {
-          if (gasData.costs) data.costs = gasData.costs;
-          if (gasData.pricing) data.pricing = gasData.pricing;
-          if (gasData.sheetUrl) data.sheetUrl = gasData.sheetUrl;
-        }
+      let cslRows = null;
+      try {
+        const { data: rpcCsl, error: rpcCslErr } = await supabase.rpc('admin_list_counselors');
+        if (!rpcCslErr && Array.isArray(rpcCsl)) cslRows = rpcCsl;
+      } catch (e) {}
+
+      if (!cslRows) {
+        const { data: directCsl, error: cslErr } = await supabase.from('counselors').select('*').order('created_at', { ascending: false });
+        if (!cslErr && Array.isArray(directCsl)) cslRows = directCsl;
       }
-    } catch (gasErr) {
-      // ignore
+
+      if (Array.isArray(cslRows)) {
+        state.counselors = cslRows.map((c) => {
+          const code = normCounselorCodeAdmin(c.code);
+          return {
+            code,
+            name: c.name || '',
+            phone: normPhoneAdmin(c.phone || '') || c.phone || '',
+            email: c.email || c.customer_email || '',
+            level: c.level || 'Tư vấn viên',
+            region: c.region || 'Toàn quốc',
+            couponCode: (c.coupon_code || `BV40-${code}`).toUpperCase(),
+            couponDiscountPct: Number(c.coupon_discount_pct) || 40,
+            discountRate: Number(c.discount_rate) || 0.40,
+            bonusRate: Number(c.bonus_rate) || 0.05,
+            active: c.active !== false,
+            grantedByAdmin: c.granted_by_admin !== undefined ? (c.granted_by_admin === true) : true,
+            createdAt: c.created_at,
+            joinDate: c.created_at ? fmtDate(c.created_at) : '',
+            customerId: c.customer_id || '',
+            customerName: c.customer_name || '',
+            hasAccount: !!c.has_account
+          };
+        });
+        state.counselorsByPhone = {};
+        state.counselorsByCode = {};
+        state.counselorsByCoupon = {};
+        state.counselors.forEach((c) => {
+          const p = normPhoneAdmin(c.phone);
+          if (p) state.counselorsByPhone[p] = c.code;
+          if (c.code) state.counselorsByCode[c.code] = c;
+          if (c.couponCode) state.counselorsByCoupon[c.couponCode.toUpperCase()] = c;
+        });
+      }
+    } catch (cslErr) {
+      console.warn('Lỗi lấy counselors:', cslErr);
     }
 
-    // Fetch and populate 100% real orders and inquiries from Supabase
+    // Fetch return requests from Supabase (thử RPC get_admin_return_requests trước, sau đó fallback direct select)
     try {
-      const sbRows = await fetchOrdersFromSupabase();
-      if (sbRows && sbRows.length) {
+      let retList = null;
+      try {
+        const { data: rpcRows, error: rpcErr } = await supabase.rpc('get_admin_return_requests');
+        if (!rpcErr && Array.isArray(rpcRows)) {
+          retList = rpcRows;
+        }
+      } catch (e) {}
+
+      if (!retList) {
+        const { data: retRows, error: retErr } = await supabase
+          .from('return_requests')
+          .select('*')
+          .order('created_at', { ascending: false });
+        if (!retErr && Array.isArray(retRows)) {
+          retList = retRows;
+        }
+      }
+
+      if (retList) {
+        state.returnRequests = retList;
+      }
+    } catch (retErr) {
+      console.warn('Lỗi lấy return_requests:', retErr);
+    }
+
+    // Fetch real orders with order_items from Supabase using authenticated staff session
+    try {
+      const { data: sbRows, error: sbErr } = await supabase
+        .from('orders')
+        .select('*, order_items(*)')
+        .order('created_at', { ascending: false });
+      if (sbErr) {
+        console.warn('Lỗi lấy dữ liệu Supabase:', sbErr);
+      } else if (sbRows && sbRows.length) {
         mergeSupabaseRows(data, sbRows);
       }
     } catch (sbErr) {
       console.warn('Lỗi lấy dữ liệu Supabase:', sbErr);
     }
+
+    // Nạp giá bán chính thức từ bảng public.products trên Supabase + dữ liệu chi phí/giá vốn đã lưu
+    try {
+      const { data: prodRows, error: prodErr } = await supabase.from('products').select('id, name, unit, price, active');
+      if (!prodErr && Array.isArray(prodRows)) {
+        prodRows.forEach((p) => {
+          const prev = data.pricing[p.id] || {};
+          data.pricing[p.id] = {
+            ...prev,
+            id: p.id,
+            name: p.name || prev.name || p.id,
+            unit: p.unit || prev.unit || '',
+            price: Number(p.price) || 0,
+            cost: prev.cost ?? data.costs[p.id] ?? 0,
+            status: p.active === false ? 'Ngừng bán' : (prev.status || 'Đang bán')
+          };
+        });
+      }
+    } catch (e) {}
+
+    const fin = loadAdminFinance();
+    if (fin.pricing && typeof fin.pricing === 'object') data.pricing = { ...data.pricing, ...fin.pricing };
+    if (fin.costs && typeof fin.costs === 'object') data.costs = { ...data.costs, ...fin.costs };
+    if (Array.isArray(fin.expenses) && fin.expenses.length) data.expenses = fin.expenses;
+    if (Array.isArray(fin.customProducts) && fin.customProducts.length) data.customProducts = fin.customProducts;
+    if (Array.isArray(fin.customBrands) && fin.customBrands.length) data.customBrands = fin.customBrands;
 
     state.data = data;
     if (!state.pricingDirty || !state.pricingDirty.size) state.pricing = null;
@@ -2697,6 +4000,7 @@ async function loadData(manual) {
     link.hidden = !data.sheetUrl;
     if (data.sheetUrl) link.href = data.sheetUrl;
     render();
+    startAdminRealtime();
     if (manual) toast('Đã cập nhật dữ liệu thực tế từ Supabase');
   } catch (err) {
     if (!err.auth) {
@@ -2709,33 +4013,73 @@ async function loadData(manual) {
   }
 }
 
+let adminRealtimeChannel = null;
+let adminRealtimeTimer = null;
+function startAdminRealtime() {
+  if (adminRealtimeChannel || state.demo || !state.staff) return;
+  try {
+    const scheduleRefresh = () => {
+      if (adminRealtimeTimer) clearTimeout(adminRealtimeTimer);
+      adminRealtimeTimer = setTimeout(() => {
+        if (state.staff && !state.demo) loadData(false);
+      }, 600);
+    };
+    adminRealtimeChannel = supabase
+      .channel('bevibe-admin-realtime')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'orders' }, scheduleRefresh)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'return_requests' }, scheduleRefresh)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'counselors' }, scheduleRefresh)
+      .subscribe();
+  } catch (e) {}
+}
+
 function initLogin() {
   $('#admLoginForm').addEventListener('submit', async (e) => {
     e.preventDefault();
+    const emailEl = $('#admEmail');
+    const email = (emailEl ? emailEl.value : '').trim();
     const password = $('#admPassword').value;
-    if (!password) return;
+    if (!email || !password) return;
     const btn = $('#admLoginBtn');
     btn.disabled = true;
     btn.textContent = 'Đang đăng nhập…';
     state.demo = false;
     try {
-      if (password === ADMIN_DEFAULT_PASSWORD) {
-        try {
-          const res = await api('admin.login', { password });
-          state.token = res.token;
-          storeSet(sessionStorage, TOKEN_KEY, res.token);
-        } catch (apiErr) {
-          state.token = 'bevibe_admin_token_default';
-          storeSet(sessionStorage, TOKEN_KEY, state.token);
+      const { data: authData, error: authError } = await supabase.auth.signInWithPassword({
+        email,
+        password
+      });
+      if (authError) {
+        let msg = authError.message;
+        if (msg === 'Invalid login credentials') {
+          msg = 'Email hoặc mật khẩu không chính xác.';
+        } else if (msg.includes('Email not confirmed')) {
+          msg = 'Email chưa được xác nhận trên Supabase.';
         }
-        $('#admPassword').value = '';
-        await loadData();
-        return;
+        throw new Error(msg);
       }
-      const res = await api('admin.login', { password });
-      state.token = res.token;
-      storeSet(sessionStorage, TOKEN_KEY, res.token);
+
+      if (!authData || !authData.user) {
+        throw new Error('Đăng nhập không thành công.');
+      }
+
+      // Check role in public.staff
+      const { data: staffData, error: staffError } = await supabase
+        .from('staff')
+        .select('*')
+        .eq('user_id', authData.user.id)
+        .maybeSingle();
+
+      if (staffError || !staffData || !staffData.active) {
+        await supabase.auth.signOut();
+        throw new Error('Tài khoản này chưa được cấp quyền nhân viên trong bảng staff (hoặc đã bị khóa).');
+      }
+
+      state.staff = staffData;
+      state.token = authData.session ? authData.session.access_token : '';
+      storeSet(sessionStorage, TOKEN_KEY, state.token);
       $('#admPassword').value = '';
+      applyRoleNav(staffData.role);
       await loadData();
     } catch (err) {
       showLogin(err.message);
@@ -2744,14 +4088,6 @@ function initLogin() {
       btn.textContent = 'Đăng nhập';
     }
   });
-  const demoBtn = $('#admDemoBtn');
-  if (demoBtn) {
-    demoBtn.addEventListener('click', () => {
-      state.demo = false;
-      state.token = 'bevibe_admin_token_default';
-      loadData();
-    });
-  }
 }
 
 function buildDemo() {
@@ -2822,7 +4158,31 @@ async function demoApi(action, payload) {
 /* ==========================================================================
    Boot
    ========================================================================== */
-initLogin();
-bindEvents();
-if (state.token && ORDER_ENDPOINT) loadData();
-else showLogin('');
+async function boot() {
+  initLogin();
+  bindEvents();
+
+  try {
+    const { data: { session } } = await supabase.auth.getSession();
+    if (session && session.user) {
+      const { data: staffData } = await supabase
+        .from('staff')
+        .select('*')
+        .eq('user_id', session.user.id)
+        .maybeSingle();
+
+      if (staffData && staffData.active) {
+        state.staff = staffData;
+        state.token = session.access_token;
+        storeSet(sessionStorage, TOKEN_KEY, state.token);
+        applyRoleNav(staffData.role);
+        await loadData();
+        return;
+      }
+    }
+  } catch (e) {
+    console.warn('Lỗi kiểm tra session:', e);
+  }
+  showLogin('');
+}
+boot();

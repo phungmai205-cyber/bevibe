@@ -2,6 +2,7 @@
  * beVIBE - Bilingual Data & Dictionary
  * Vietnamese (vi) & Korean (ko)
  * Enriched with Product Videos, Detailed Ingredients & Benefits
+ * Updated: Removed discontinued products (neura-6, neura-11, neura-12, neura-13)
  */
 export const i18nData = {
   "vi": {
@@ -590,38 +591,32 @@ export const brandsData = [
       {
         "id": "drbargo-2",
         "name": "Dr.BARGO Foam Cleansing",
-        "spec": "Tuýp 150ml",
+        "spec": "Chai 150ml",
         "image": "/assets/images/catalog/dr-bargo/drbargo-2.jpg",
         "tag": "Sữa rửa mặt bọt dịu nhẹ",
-        "desc": "Bọt rửa mặt siêu mịn độ pH chuẩn 5.5, lấy sạch bụi mịn và tạp chất bã nhờn sâu trong lỗ chân lông mà không làm tổn thương màng lipid bảo vệ tự nhiên của da.",
+        "desc": "Độ pH cân bằng 5.0 - 7.0 dịu nhẹ giúp làm sạch sâu bụi bẩn và bã nhờn mà không làm tổn thương hàng rào bảo vệ da.",
         "video": "/assets/videos/dr-bargo/drbargo_cleanser.mp4",
         "driveVideoId": null,
         "driveVideoUrl": null,
         "ingredients": [
           {
-            "name": "Gốc hoạt động bề mặt Amino Acid",
-            "desc": "Tạo bọt tơ tằm siêu mịn làm sạch vi điểm mà không làm mài mòn lớp acid mantle tự nhiên."
+            "name": "Hyaluronic Acid",
+            "desc": ""
           },
           {
-            "name": "Chiết xuất Rau má Centella Asiatica",
-            "desc": "Kháng khuẩn, làm mát tức thì các nốt mụn viêm sưng và giảm stress tế bào biểu bì."
+            "name": "Chiết xuất Yến mạch",
+            "desc": "Oat Kernel"
           },
           {
-            "name": "Allantoin & Betaine",
-            "desc": "Hút ẩm và duy trì màng nước bảo vệ da mềm mượt, không hề có cảm giác căng kít sau rửa."
-          },
-          {
-            "name": "Citric Acid dịu nhẹ",
-            "desc": "Làm mềm và nới lỏng liên kết tế bào sừng chết, thanh lọc lỗ chân lông thông thoáng."
+            "name": "Glycerin",
+            "desc": ""
           }
         ],
         "benefits": [
-          "Độ pH sinh lý chuẩn 5.5, tuyệt đối an toàn cho làn da nhạy cảm và hàng rào bảo vệ mỏng manh.",
-          "Cuốn trôi 99.2% bụi mịn PM2.5, bã nhờn tích tụ sâu trong nang lông và cặn kem chống nắng.",
-          "Bảo vệ độ ẩm tự nhiên, không làm khô căng hay rát da sau khi sử dụng.",
-          "Kháng viêm hỗ trợ giảm mụn đầu đen, giúp da thông thoáng chuẩn bị hấp thu dưỡng chất tối đa."
+          "Độ pH cân bằng 5.0 - 7.0 dịu nhẹ giúp làm sạch sâu bụi bẩn và bã nhờn mà không làm tổn thương hàng rào bảo vệ da.",
+          "Giữ lại độ ẩm tự nhiên, giúp da mềm mịn, không khô căng sau khi rửa."
         ],
-        "usage": "Lấy một lượng nhỏ cỡ hạt đậu ra lòng bàn tay, hòa cùng một ít nước ấm để tạo bọt bông mịn. Massage nhẹ nhàng toàn mặt 60 giây theo hình xoắn ốc rồi xả sạch với nước mát.",
+        "usage": "Bước 1: Làm ướt mặt với nước ấm hoặc nước mát.\nBước 2: Lấy lượng sữa rửa mặt vừa đủ ra lòng bàn tay, tạo bọt mịn.\nBước 3: Massage nhẹ nhàng toàn mặt trong 30-45 giây rồi rửa sạch lại với nước.",
         "gallery": [
           "/assets/images/catalog/dr-bargo/drbargo-2-img-1.jpg",
           "/assets/images/catalog/dr-bargo/drbargo-2-img-2.jpg",
@@ -632,38 +627,52 @@ export const brandsData = [
       {
         "id": "drbargo-4",
         "name": "Dr.BARGO Toner",
-        "spec": "Chai 150ml",
+        "spec": "Chai 400ml",
         "image": "/assets/images/catalog/dr-bargo/drbargo-4.jpg",
         "tag": "Nước cân bằng làm dịu da",
-        "desc": "Nước cân bằng y khoa cấp ẩm tầng sâu tức thì sau bước rửa mặt, làm mềm lớp sừng tế bào chết và mở đường dẫn cho các hoạt chất thẩm thấu tối đa vào biểu bì.",
+        "desc": "Cấp ẩm sâu tức thì sau bước làm sạch, hỗ trợ làm dịu da kích ứng, củng cố hàng rào bảo vệ và nuôi dưỡng làn da khỏe mạnh, mềm mại.",
         "video": "/assets/videos/dr-bargo/drbargo_toner.mp4",
         "driveVideoId": null,
         "driveVideoUrl": null,
         "ingredients": [
           {
-            "name": "Nước cất Rau má tinh khiết (82%)",
-            "desc": "Thay thế hoàn toàn nước thường, giúp làm mát da tức thì và kháng khuẩn ngăn ngừa mụn."
+            "name": "Niacinamide",
+            "desc": ""
           },
           {
-            "name": "Sodium Hyaluronate trọng lượng phân tử thấp",
-            "desc": "Len lỏi sâu vào các khe rãnh gian bào, giữ nước gấp 1.000 lần trọng lượng của chính nó."
+            "name": "Allantoin",
+            "desc": ""
           },
           {
-            "name": "Niacinamide (Vitamin B3)",
-            "desc": "Cải thiện sắc tố sạm màu, hỗ trợ se nhỏ lỗ chân lông và kiểm soát dầu nhờn."
+            "name": "Chiết xuất Yến mạch",
+            "desc": "Oat Kernel"
           },
           {
-            "name": "Chiết xuất Cúc La Mã Chamomile",
-            "desc": "Làm dịu các mao mạch máu giãn nở dưới da, ngăn chặn hiện tượng ửng đỏ kích ứng."
+            "name": "Hyaluronic Acid",
+            "desc": ""
+          },
+          {
+            "name": "Chiết xuất hạt Chùm ngây",
+            "desc": ""
+          },
+          {
+            "name": "Hạnh nhân ngọt",
+            "desc": ""
+          },
+          {
+            "name": "Diêm mạch",
+            "desc": ""
+          },
+          {
+            "name": "Đậu lăng",
+            "desc": ""
           }
         ],
         "benefits": [
-          "Hồi sinh độ ẩm tức thì chỉ sau 3 giây, cân bằng lại độ pH sinh lý lý tưởng cho làn da.",
-          "Nới lỏng liên kết sừng già, làm mềm bề mặt và mở đường dẫn giúp serum thẩm thấu sâu gấp 3 lần.",
-          "Hạ nhiệt làm mát da khi tiếp xúc với ánh nắng mặt trời, giảm cảm giác bỏng rát khó chịu.",
-          "Công thức không cồn, không hương liệu nhân tạo, không gây kích ứng với cả làn da cực kỳ nhạy cảm."
+          "Cấp ẩm sâu tức thì sau bước làm sạch, hỗ trợ làm dịu da kích ứng, củng cố hàng rào bảo vệ và nuôi dưỡng làn da khỏe mạnh, mềm mại.",
+          "Dung tích lớn 400ml tiết kiệm cho sử dụng hàng ngày hoặc làm lotion mask."
         ],
-        "usage": "Sau khi rửa mặt, thấm đẫm toner ra bông tẩy trang lau nhẹ theo chiều cấu tạo da, hoặc vỗ trực tiếp bằng lòng bàn tay 2-3 lớp theo phương pháp 7-Skin trứ danh Hàn Quốc.",
+        "usage": "Bước 1: Sau khi rửa mặt, đổ toner ra bông tẩy trang lau nhẹ toàn mặt hoặc vỗ trực tiếp bằng tay.\nBước 2: Có thể thấm đẫm bông tẩy trang đắp làm lotion mask trong 3-5 phút ở vùng da khô.\nBước 3: Tiếp tục các bước serum và kem dưỡng.",
         "gallery": [
           "/assets/images/catalog/dr-bargo/drbargo-4-img-1.jpg",
           "/assets/images/catalog/dr-bargo/drbargo-4-img-3.jpg"
@@ -673,38 +682,40 @@ export const brandsData = [
       {
         "id": "drbargo-3",
         "name": "Dr.BARGO Serum",
-        "spec": "Chai 50ml",
+        "spec": "Lọ 50ml",
         "image": "/assets/images/catalog/dr-bargo/drbargo-3.jpg",
         "tag": "Tinh chất phục hồi chuyên sâu",
-        "desc": "Huyết thanh cô đặc chứa nồng độ cao Madecassoside sinh học và peptide phục hồi, làm dịu cấp tốc làn da kích ứng, đỏ rát và thúc đẩy tái tạo tế bào sau liệu trình clinic.",
+        "desc": "Tinh chất nồng độ cao hỗ trợ cải thiện sắc tố, làm mờ thâm sạm và giúp da đều màu, sáng khỏe hơn.",
         "video": "/assets/videos/dr-bargo/drbargo_serum.mp4",
         "driveVideoId": null,
         "driveVideoUrl": null,
         "ingredients": [
           {
-            "name": "Liposome Madecassoside cô đặc",
-            "desc": "Hạt liposome nano vận chuyển hoạt chất xuyên qua màng sừng xuống thẳng tế bào đáy, tăng hiệu quả phục hồi gấp 4 lần."
+            "name": "Niacinamide 20%",
+            "desc": ""
           },
           {
-            "name": "Phức hợp 5 loại Hyaluronic Acid",
-            "desc": "Bao gồm phân tử siêu nhỏ đến phân tử lớn, cấp ẩm tầng sâu và bơm căng mọng màng tế bào."
+            "name": "Tranexamic Acid 3%",
+            "desc": ""
           },
           {
-            "name": "Phức hợp Tripeptide sinh học",
-            "desc": "Kích thích tái sinh nguyên bào sợi, củng cố mạng lưới elastin nâng đỡ cấu trúc mô da."
+            "name": "Phức hợp 5 loại Cica",
+            "desc": "Rau má"
           },
           {
-            "name": "Dipotassium Glycyrrhizate (Cam thảo)",
-            "desc": "Kháng viêm tự nhiên mạnh mẽ, dập tắt các phản ứng kích ứng, nóng rát tức thì."
+            "name": "Hyaluronic Acid Hydration Bomb",
+            "desc": ""
+          },
+          {
+            "name": "Adenosine",
+            "desc": ""
           }
         ],
         "benefits": [
-          "Huyết thanh cấp cứu số 1 cho da sau laser, lăn kim, peel da y khoa, da cháy nắng hoặc da nhiễm hóa chất.",
-          "Tái tạo và củng cố cấu trúc màng tế bào, rút ngắn thời gian phục hồi da hư tổn chỉ trong 72 giờ.",
-          "Cải thiện độ đàn hồi, làm mờ rãnh nhăn nông li ti và làm đầy bề mặt da thô ráp.",
-          "Tạo hiệu ứng Glass Skin căng bóng mọng nước, tăng cường sức đề kháng trước tác nhân ô nhiễm."
+          "Tinh chất nồng độ cao hỗ trợ cải thiện sắc tố, làm mờ thâm sạm và giúp da đều màu, sáng khỏe hơn.",
+          "Kết hợp phức hợp 5 loại Cica và HA giúp làm dịu, giảm đỏ và củng cố hàng rào da."
         ],
-        "usage": "Nhỏ 3-4 giọt serum trực tiếp lên trán và hai bên má. Dùng các đầu ngón tay vỗ nhẹ và massage hướng nâng cơ từ trong ra ngoài cho đến khi serum thẩm thấu hoàn toàn. Ngày 2 lần.",
+        "usage": "Lưu ý quan trọng: Chỉ sử dụng vào BAN ĐÊM. Nồng độ Niacinamide 20% cao nên thử trước trên vùng da nhỏ dưới hàm 2-3 ngày trước khi thoa toàn mặt.\nCách dùng: Nhỏ 2-3 giọt sau bước toner, thoa đều và khóa ẩm. Kiên trì tối thiểu 2-4 tuần và chống nắng kỹ vào ban ngày.",
         "gallery": [
           "/assets/images/catalog/dr-bargo/drbargo-3-img-1.jpg",
           "/assets/images/catalog/dr-bargo/drbargo-3-img-2.jpg"
@@ -714,38 +725,44 @@ export const brandsData = [
       {
         "id": "drbargo-1",
         "name": "Dr.BARGO Emulsion",
-        "spec": "Chai 130ml",
+        "spec": "Chai 150ml",
         "image": "/assets/images/catalog/dr-bargo/drbargo-1.jpg",
         "tag": "Sữa dưỡng cân bằng màng ẩm",
-        "desc": "Sữa dưỡng phục hồi màng ẩm sinh học lỏng nhẹ, bổ sung phức hợp Ceramide NP và Panthenol giúp cân bằng tỷ lệ dầu - nước, giảm thiểu mất nước qua biểu bì cho làn da nhạy cảm.",
+        "desc": "Cấp ẩm tối ưu tương thích với nhiệt độ sinh lý của làn da (31°C) đến các tầng biểu bì sâu.",
         "video": "/assets/videos/dr-bargo/drbargo_emulsion.mp4",
         "driveVideoId": null,
         "driveVideoUrl": null,
         "ingredients": [
           {
-            "name": "Ceramide NP (5.000ppm)",
-            "desc": "Tái tạo lớp màng lipid sinh học gian bào, phục hồi hàng rào màng da bị tổn thương sau liệu trình clinic."
+            "name": "Hyaluronic Acid",
+            "desc": ""
           },
           {
-            "name": "Panthenol (Pro-Vitamin B5)",
-            "desc": "Làm dịu cấp tốc hiện tượng đỏ rát, kháng viêm và kích thích quá trình biểu mô hóa tái sinh mô da mới."
+            "name": "Chiết xuất Yến mạch",
+            "desc": "Oat Kernel"
           },
           {
-            "name": "Madecassoside chiết xuất Rau má",
-            "desc": "Ức chế các chất trung gian gây viêm, làm mờ thâm đỏ và kích hoạt tăng sinh collagen loại I."
+            "name": "Allantoin",
+            "desc": ""
           },
           {
-            "name": "Niacinamide 2%",
-            "desc": "Cân bằng điều tiết tuyến bã nhờn, làm sáng đều màu da và củng cố liên kết sừng bề mặt."
+            "name": "Glycerin",
+            "desc": ""
+          },
+          {
+            "name": "Glyceryl Acrylate/Acrylic Acid Copolymer",
+            "desc": ""
+          },
+          {
+            "name": "Niacinamide",
+            "desc": ""
           }
         ],
         "benefits": [
-          "Cân bằng hoàn hảo tỷ lệ dầu - nước trên bề mặt, giảm 65% tình trạng mất nước qua biểu bì (TEWL).",
-          "Khôi phục lớp màng bảo vệ tự nhiên, ngăn ngừa bong tróc, kích ứng khi thời tiết thay đổi.",
-          "Kết cấu dạng sữa mỏng nhẹ thẩm thấu ngay sau 10 giây, hoàn toàn không gây bết rít hay bít tắc chân lông.",
-          "Lý tưởng cho da nhạy cảm, da sau peel hóa học, laser fractional, meso hoặc treatment nồng độ cao."
+          "Cấp ẩm tối ưu tương thích với nhiệt độ sinh lý của làn da (31°C) đến các tầng biểu bì sâu.",
+          "Kết cấu dịu nhẹ, an toàn, hỗ trợ làm dịu và củng cố hàng rào ẩm tự nhiên, phù hợp cho cả làn da nhạy cảm."
         ],
-        "usage": "Sau bước Serum/Ampoule, lấy 2-3 pump sữa dưỡng ra lòng bàn tay, thoa đều khắp mặt và vùng cổ. Vỗ nhẹ 30 giây để dưỡng chất thẩm thấu sâu. Sử dụng đều đặn sáng và tối.",
+        "usage": "Bước 1: Làm sạch da và cân bằng với Toner.\nBước 2: Lấy lượng sữa dưỡng vừa đủ (1-2 nhấn), chấm đều lên trán, má, mũi, cằm.\nBước 3: Thoa nhẹ nhàng và vỗ đều để tinh chất thẩm thấu hoàn toàn. Dùng sáng và tối.",
         "gallery": [
           "/assets/images/catalog/dr-bargo/drbargo-1-img-1.jpg",
           "/assets/images/catalog/dr-bargo/drbargo-1-img-2.jpg"
@@ -969,131 +986,39 @@ export const brandsData = [
       {
         "id": "neura-3",
         "name": "Neuraderm Coretime Ampoule",
-        "spec": "Chai 30ml",
+        "spec": "Hộp 30ml (15ml x 2 ống)",
         "image": "/assets/images/catalog/neuraderm/neura-3.jpg",
         "tag": "Ampoule xóa nhăn nâng cơ lõi",
-        "desc": "Tinh chất biểu tượng của Medytox chứa phức hợp M.Biome BTX™ độc quyền, kích hoạt tái tạo mạng lưới collagen lõi, làm mờ rãnh nhăn sâu và tăng độ đàn hồi săn chắc.",
+        "desc": "Tinh chất chuyên sâu ứng dụng công nghệ M.Biome từ viện nghiên cứu Medytox giúp cấp ẩm đa tầng, hỗ trợ cải thiện độ đàn hồi, làm mờ vẻ ngoài của nếp nhăn li ti và giúp làn da săn chắc, đều màu, tươi sáng hơn.",
         "video": "/assets/videos/neuraderm/neuraderm_ampoule.mp4",
         "driveVideoId": null,
         "driveVideoUrl": null,
         "ingredients": [
           {
-            "name": "M.Biome BTX™ nồng độ cao",
-            "desc": "Hoạt chất độc quyền từ Medytox kết hợp peptide mô phỏng botulinum và công nghệ lên men sinh học, tăng sinh collagen lên 180%."
+            "name": "M.Biome-BTi + Adenosine",
+            "desc": ""
           },
           {
-            "name": "12 Phức hợp Peptide sinh học đa tầng",
-            "desc": "Tác động đồng bộ lên các tầng cấu trúc da, tái thiết mạng lưới nâng cơ và làm mờ nếp nhăn biểu cảm."
+            "name": "M.Biome-V-EGF/bFGF",
+            "desc": ""
           },
           {
-            "name": "Adenosine & Niacinamide",
-            "desc": "Bộ đôi hoạt chất kép được KFDA chứng nhận cải thiện nếp nhăn và dưỡng sáng da chuyên sâu."
+            "name": "M.Biome-V-TRX",
+            "desc": ""
           },
           {
-            "name": "Hyaluronic Acid liên kết chéo",
-            "desc": "Tạo mạng lưới đệm nước bền vững dưới da, duy trì độ căng bóng và đầy đặn cho da lão hóa."
+            "name": "Hyaluronic Acid",
+            "desc": ""
           }
         ],
         "benefits": [
-          "Biểu tượng trẻ hóa công nghệ sinh học cao cấp nhất từ Medytox — tập đoàn Botulinum hàng đầu Hàn Quốc.",
-          "Xóa mờ rõ rệt rãnh nhăn trán, khóe cười, vết chân chim và nếp nhăn vùng cổ sau 4 tuần sử dụng.",
-          "Tái tạo độ đàn hồi collagen lõi, nâng cơ định hình đường viền khuôn mặt săn chắc thon gọn.",
-          "Hiệu quả tương đương liệu trình trẻ hóa chuyên sâu tại các viện thẩm mỹ đắt đỏ Gangnam."
+          "Tinh chất chuyên sâu ứng dụng công nghệ M.Biome từ viện nghiên cứu Medytox giúp cấp ẩm đa tầng, hỗ trợ cải thiện độ đàn hồi, làm mờ vẻ ngoài của nếp nhăn li ti và giúp làn da săn chắc, đều màu, tươi sáng hơn."
         ],
-        "usage": "Sau bước toner, lấy 1 ống dropper ampoule thoa đều khắp mặt và cổ. Massage chuyển động hướng lên từ hàm đến thái dương trong 2 phút. Dùng 2 lần/ngày để đạt hiệu quả tối ưu.",
+        "usage": "Sau bước toner, lấy 2-3 giọt tinh chất thoa đều lên mặt và cổ, massage nhẹ nhàng theo hướng nâng cơ từ dưới lên trên. Sử dụng đều đặn sáng và tối, kết hợp kem chống nắng ban ngày.",
         "gallery": [
           "/assets/images/catalog/neuraderm/neura-3-img-2.webp",
           "/assets/images/catalog/neuraderm/neura-3-img-3.webp"
         ],
-        "line": "neura-basic"
-      },
-      {
-        "id": "neura-6",
-        "name": "Neuraderm MD Cream",
-        "spec": "Tuýp 180g (Thiết bị y tế Loại 1)",
-        "image": "/assets/images/catalog/neuraderm/neura-6.jpg",
-        "tag": "Kem y tế bảo vệ vùng da tổn thương",
-        "desc": "Đạt chứng nhận thiết bị y tế y khoa Hàn Quốc, tạo màng chắn vô trùng bảo vệ làn da tổn thương sau can thiệp thẩm mỹ, bỏng rát hoặc viêm da cơ địa.",
-        "video": null,
-        "driveVideoId": null,
-        "driveVideoUrl": null,
-        "ingredients": [
-          {
-            "name": "Phức hợp Lipid y khoa chuẩn KFDA",
-            "desc": "Được Bộ An toàn Thực phẩm & Dược phẩm Hàn Quốc cấp chứng nhận Thiết bị Y tế Loại 1 (Medical Device Class 1)."
-          },
-          {
-            "name": "Dầu hạt Jojoba tinh chế y tế",
-            "desc": "Mô phỏng 100% bã nhờn sinh lý tự nhiên của cơ thể người, thẩm thấu không gây bít tắc."
-          },
-          {
-            "name": "Ceramide 3 sinh học",
-            "desc": "Gắn kết các tế bào sừng bị bong tróc, hình thành lớp màng chắn cơ học chống thoát ẩm và vi khuẩn."
-          },
-          {
-            "name": "Tocopherol tự nhiên (Vitamin E)",
-            "desc": "Bảo vệ màng tế bào khỏi phản ứng oxy hóa và hỗ trợ làm mềm mô sẹo."
-          }
-        ],
-        "benefits": [
-          "Đạt chuẩn thiết bị y tế loại 1, được các bác sĩ da liễu kê đơn cho bệnh nhân bỏng rát, viêm da cơ địa và sau phẫu thuật.",
-          "Tạo lớp màng bảo vệ vô trùng vật lý, ngăn chặn 100% sự xâm nhập của vi khuẩn và tác nhân gây nhiễm trùng.",
-          "Cung cấp độ ẩm chuyên sâu và duy trì suốt 48 giờ cho làn da nứt nẻ, bong tróc nghiêm trọng.",
-          "Hoàn toàn không chứa steroid, cồn, hương liệu hay chất bảo quản parabens độc hại."
-        ],
-        "usage": "Lấy một lượng kem vừa đủ thoa một lớp mỏng lên vùng da khô rát, tổn thương cần phục hồi 2-3 lần mỗi ngày sau khi đã làm sạch nhẹ nhàng.",
-        "gallery": [
-          "/assets/images/catalog/neuraderm/neura-6-img-1.png",
-          "/assets/images/catalog/neuraderm/neura-6-img-2.png"
-        ],
-        "line": "neura-basic"
-      },
-      {
-        "id": "neura-11",
-        "name": "Neuraderm Age Defence Bio Mask Pack",
-        "spec": "Hộp 5 miếng (30g x 5)",
-        "tag": "Mặt nạ chống lão hóa M.Biome™ BTI",
-        "desc": "Mặt nạ giấy chứa phức hợp M.Biome™ BTI, chăm sóc làn da có dấu hiệu lão hóa, giúp da mềm mịn và đàn hồi hơn.",
-        "usage": "Sau bước làm sạch và toner, đắp mặt nạ lên da 15–20 phút, gỡ ra và vỗ nhẹ phần tinh chất còn lại cho thẩm thấu.",
-        "ingredients": [],
-        "benefits": [],
-        "video": null,
-        "driveVideoId": null,
-        "driveVideoUrl": null,
-        "image": "/assets/images/catalog/neuraderm/neura-11.jpg",
-        "gallery": [],
-        "line": "neura-basic"
-      },
-      {
-        "id": "neura-12",
-        "name": "Neuraderm Repair Lifting Cream Mask Pack",
-        "spec": "Hộp 5 miếng (30g x 5)",
-        "tag": "Mặt nạ kem nâng cơ BTI + V-EGF/bFGF",
-        "desc": "Mặt nạ dạng kem với M.Biome™ BTI + V-EGF/bFGF, hỗ trợ phục hồi và cải thiện độ săn chắc cho da.",
-        "usage": "Sau bước làm sạch và toner, đắp mặt nạ lên da 15–20 phút, gỡ ra và vỗ nhẹ phần tinh chất còn lại cho thẩm thấu.",
-        "ingredients": [],
-        "benefits": [],
-        "video": null,
-        "driveVideoId": null,
-        "driveVideoUrl": null,
-        "image": "/assets/images/catalog/neuraderm/neura-12.jpg",
-        "gallery": [],
-        "line": "neura-basic"
-      },
-      {
-        "id": "neura-13",
-        "name": "Neuraderm Hydro Brightening Mask Pack",
-        "spec": "Hộp 5 miếng (30g x 5)",
-        "tag": "Mặt nạ cấp ẩm & sáng da BTI + V-TRX",
-        "desc": "Mặt nạ giấy với M.Biome™ BTI + V-TRX, cấp ẩm và giúp da trông tươi sáng, đều màu hơn.",
-        "usage": "Sau bước làm sạch và toner, đắp mặt nạ lên da 15–20 phút, gỡ ra và vỗ nhẹ phần tinh chất còn lại cho thẩm thấu.",
-        "ingredients": [],
-        "benefits": [],
-        "video": null,
-        "driveVideoId": null,
-        "driveVideoUrl": null,
-        "image": "/assets/images/catalog/neuraderm/neura-13.jpg",
-        "gallery": [],
         "line": "neura-basic"
       },
       {
@@ -1141,10 +1066,25 @@ export const brandsData = [
         "name": "Neuraderm M.BT Cream Lifting Mask",
         "spec": "Hộp 5 miếng",
         "tag": "Mặt nạ kem nâng cơ chuyên nghiệp",
-        "desc": "Mặt nạ kem nâng cơ dòng M.BT của Medytox Korea, dành cho liệu trình chăm sóc chuyên nghiệp tại spa/clinic và chăm sóc tại nhà trước sự kiện.",
-        "usage": "Sau bước làm sạch và toner, đắp mặt nạ lên da 15–20 phút, gỡ ra và vỗ nhẹ phần tinh chất còn lại cho thẩm thấu.",
-        "ingredients": [],
-        "benefits": [],
+        "desc": "Mặt nạ dạng kem dưỡng đậm đặc giúp cấp ẩm sâu, mang lại làn da căng bóng tức thì, hỗ trợ nâng cơ và cải thiện độ đàn hồi cho làn da mệt mỏi, thiếu sức sống.",
+        "usage": "Bước 1: Rửa sạch mặt và thoa toner.\nBước 2: Lấy mặt nạ đắp ôm khít khuôn mặt, thư giãn trong 15-20 phút.\nBước 3: Gỡ mặt nạ, vỗ nhẹ phần dưỡng chất còn lại cho thấm hết (không cần rửa lại). Dùng 2-3 lần/tuần.",
+        "ingredients": [
+          {
+            "name": "M.Biome-BT",
+            "desc": ""
+          },
+          {
+            "name": "Natri Hyaluronate",
+            "desc": "Sodium Hyaluronate"
+          },
+          {
+            "name": "Glycerin",
+            "desc": ""
+          }
+        ],
+        "benefits": [
+          "Mặt nạ dạng kem dưỡng đậm đặc giúp cấp ẩm sâu, mang lại làn da căng bóng tức thì, hỗ trợ nâng cơ và cải thiện độ đàn hồi cho làn da mệt mỏi, thiếu sức sống."
+        ],
         "video": "/assets/videos/neuraderm/neuraderm_mask.mp4",
         "driveVideoId": null,
         "driveVideoUrl": null,
@@ -1177,35 +1117,37 @@ export const brandsData = [
         "spec": "Tuýp 100ml",
         "image": "/assets/images/catalog/neuraderm/neura-1.jpg",
         "tag": "Sữa rửa mặt dịu nhẹ vi sinh",
-        "desc": "Sữa rửa mặt tạo bọt mịn sinh học công nghệ Medytox, thanh lọc bã nhờn sâu mà không phá vỡ màng ẩm hay gây cảm giác khô căng sau khi rửa.",
+        "desc": "Làm sạch bụi bẩn và dầu thừa nhẹ nhàng bằng chất hoạt động bề mặt gốc thực vật, hỗ trợ làm sạch lỗ chân lông, cải thiện mụn đầu đen/đầu trắng mà không gây khô căng.",
         "video": "/assets/videos/neuraderm/neuraderm_cleanser.mp4",
         "driveVideoId": null,
         "driveVideoUrl": null,
         "ingredients": [
           {
-            "name": "Phức hợp M.Biome BTX™ độc quyền",
-            "desc": "Công nghệ sinh học mô phỏng peptide của Medytox giúp bảo vệ độ săn chắc của da ngay từ bước làm sạch."
+            "name": "M.BiomeV-Naive Exosome",
+            "desc": ""
           },
           {
-            "name": "Men vi sinh Lactobacillus Ferment",
-            "desc": "Củng cố hệ vi sinh vật tự nhiên trên bề mặt da, ngăn ngừa sự phát triển của vi khuẩn có hại."
+            "name": "Nấm men",
+            "desc": ""
           },
           {
-            "name": "Chiết xuất Rau má sinh học Asiaticoside",
-            "desc": "Tăng cường sức sống tế bào, thúc đẩy tổng hợp collagen và làm dịu vùng da nhạy cảm."
+            "name": "Citric Acid",
+            "desc": "từ trái cây họ cam quýt"
           },
           {
-            "name": "Allantoin tinh khiết",
-            "desc": "Cấp ẩm tế bào, giảm thiểu ma sát cơ học trong quá trình massage rửa mặt."
+            "name": "Chiết xuất dầu dừa",
+            "desc": ""
+          },
+          {
+            "name": "Chiết xuất cám gạo",
+            "desc": ""
           }
         ],
         "benefits": [
-          "Bọt siêu mịn Micro-Bubble công nghệ Medytox len lỏi vào từng nang lông lấy sạch cặn bẩn vi điểm.",
-          "Làm sạch sâu nhưng bảo tồn màng ẩm sinh học tự nhiên, không gây cảm giác căng rát hay khô da.",
-          "Bảo vệ hệ vi sinh Microbiome, giúp da khỏe mạnh chống lại các tác nhân ô nhiễm đô thị.",
-          "Được kiểm nghiệm da liễu nghiêm ngặt tại Hàn Quốc, an toàn tuyệt đối cho da nhạy cảm."
+          "Làm sạch bụi bẩn và dầu thừa nhẹ nhàng bằng chất hoạt động bề mặt gốc thực vật, hỗ trợ làm sạch lỗ chân lông, cải thiện mụn đầu đen/đầu trắng mà không gây khô căng.",
+          "Phù hợp da khô, da nhạy cảm."
         ],
-        "usage": "Lấy một lượng vừa đủ, tạo bọt kỹ với nước rồi nhẹ nhàng thoa lên mặt theo vòng tròn trong 1 phút. Rửa lại thật sạch với nước ấm. Dùng sáng và tối.",
+        "usage": "Làm ướt mặt, lấy một lượng sữa rửa mặt vừa đủ tạo bọt với nước, massage nhẹ nhàng vùng chữ T và toàn mặt khoảng 30 giây rồi xả sạch với nước.",
         "gallery": [
           "/assets/images/catalog/neuraderm/neura-1-img-1.png",
           "/assets/images/catalog/neuraderm/neura-1-img-2.png"
@@ -1215,38 +1157,27 @@ export const brandsData = [
       {
         "id": "neura-8",
         "name": "Neuraderm Neuro Lacto Toner",
-        "spec": "Chai 180ml",
+        "spec": "Chai 150ml",
         "image": "/assets/images/catalog/neuraderm/neura-8.jpg",
         "tag": "Nước cân bằng men vi sinh",
-        "desc": "Nước hoa hồng lợi khuẩn cân bằng pH sinh lý tối ưu, làm mềm tế bào sừng già cỗi, thanh lọc chân lông và chuẩn bị nền da hoàn hảo để thẩm thấu tinh chất.",
+        "desc": "Cân bằng độ pH tự nhiên sau rửa mặt, làm dịu tức thì làn da nhạy cảm, hỗ trợ củng cố hệ vi sinh và tăng cường hàng rào bảo vệ da.",
         "video": null,
         "driveVideoId": null,
         "driveVideoUrl": null,
         "ingredients": [
           {
-            "name": "Men vi sinh Galactomyces & Lactobacillus",
-            "desc": "Bộ đôi lợi khuẩn lên men tự nhiên làm sạch tế bào chết dịu êm và làm sáng da vượt trội."
+            "name": "Advanced Lactobacillus",
+            "desc": ""
           },
           {
-            "name": "Hyaluronic Acid thủy phân",
-            "desc": "Thẩm thấu tức thì vào lớp trung bì, cấp nước và làm dịu cơn khát ẩm của da."
-          },
-          {
-            "name": "Chiết xuất Rau sam Portulaca Oleracea",
-            "desc": "Chứa nhiều Omega-3 và vitamin làm dịu mát các vùng da viêm sưng mụn."
-          },
-          {
-            "name": "Niacinamide sinh học",
-            "desc": "Cân bằng độ ẩm và củng cố hàng rào lipid tự nhiên."
+            "name": "Acetyl Oligopeptide-99 Amide",
+            "desc": ""
           }
         ],
         "benefits": [
-          "Cân bằng tức thì độ pH sinh lý lý tưởng 5.5 ngay sau bước làm sạch.",
-          "Nới lỏng liên kết tế bào sừng già cỗi, giúp bề mặt da mềm mịn và sạch thoáng lỗ chân lông.",
-          "Tăng cường sức đề kháng cho làn da yếu, dễ kích ứng hoặc thường xuyên bị mụn tái phát.",
-          "Chuẩn bị nền da hoàn hảo để tăng hấp thu các tinh chất serum và ampoule ở bước tiếp theo."
+          "Cân bằng độ pH tự nhiên sau rửa mặt, làm dịu tức thì làn da nhạy cảm, hỗ trợ củng cố hệ vi sinh và tăng cường hàng rào bảo vệ da."
         ],
-        "usage": "Đổ một lượng vừa đủ ra bông cotton và lau nhẹ theo chiều cấu trúc da, hoặc vỗ trực tiếp bằng tay khắp mặt vào mỗi buổi sáng và tối.",
+        "usage": "Sau bước sữa rửa mặt, lấy một lượng toner vừa đủ ra lòng bàn tay hoặc bông tẩy trang, thoa đều và vỗ nhẹ khắp mặt. Dùng sáng và tối.",
         "gallery": [
           "/assets/images/catalog/neuraderm/neura-8-img-2.png",
           "/assets/images/catalog/neuraderm/neura-8-img-3.png"
@@ -1259,35 +1190,32 @@ export const brandsData = [
         "spec": "Chai 50ml",
         "image": "/assets/images/catalog/neuraderm/neura-7.jpg",
         "tag": "Tinh chất men vi sinh cân bằng da",
-        "desc": "Serum ứng dụng men vi sinh Lactobacillus lên men độc quyền, củng cố hệ vi sinh vật tự nhiên trên bề mặt da, nâng cao đề kháng tế bào và làm đều màu sắc tố.",
+        "desc": "Hỗ trợ cải thiện độ ẩm trên da hơn 62,5% và duy trì độ ẩm mượt lên tới 48 giờ; làm dịu kích ứng và phục hồi nền da khỏe mạnh.",
         "video": "/assets/videos/neuraderm/neuraderm_md_cream.mp4",
         "driveVideoId": null,
         "driveVideoUrl": null,
         "ingredients": [
           {
-            "name": "Dịch lọc men vi sinh Lactobacillus",
-            "desc": "Chiết xuất lên men độc quyền của Medytox giúp khôi phục hệ sinh thái vi khuẩn có lợi trên bề mặt da."
+            "name": "Lactobacillus M.Biome Lacto",
+            "desc": ""
           },
           {
-            "name": "Bifida Ferment Lysate",
-            "desc": "Sửa chữa các tổn thương DNA tế bào do tia tử ngoại và ô nhiễm môi trường gây ra."
+            "name": "Allantoin",
+            "desc": "Provitamin B5"
           },
           {
-            "name": "Phức hợp Peptide sinh học đa chức năng",
-            "desc": "Kích thích tăng sinh collagen, cải thiện độ đàn hồi và làm mịn bề mặt da."
+            "name": "Chiết xuất Mận châu Âu",
+            "desc": ""
           },
           {
-            "name": "Hyaluronic Acid đa phân tử",
-            "desc": "Cấp ẩm sâu từ trong ra ngoài, mang lại làn da căng bóng ngậm nước."
+            "name": "Tinh dầu hoa hướng dương",
+            "desc": ""
           }
         ],
         "benefits": [
-          "Cân bằng hệ vi sinh da (Microbiome), nâng cao đề kháng tự nhiên giúp da giảm hẳn mụn ẩn và mẩn đỏ.",
-          "Tăng cường độ dày và sức bền của hàng rào biểu bì, giảm 50% độ nhạy cảm với thời tiết và bụi bẩn.",
-          "Làm đều màu da, mờ thâm mụn và mang lại làn da trong trẻo, rạng rỡ chuẩn phong cách Hàn Quốc.",
-          "Kết cấu serum trong suốt, thấm nhanh tệp vào da cho cảm giác mịn màng như nhung."
+          "Hỗ trợ cải thiện độ ẩm trên da hơn 62,5% và duy trì độ ẩm mượt lên tới 48 giờ; làm dịu kích ứng và phục hồi nền da khỏe mạnh."
         ],
-        "usage": "Sau bước toner, lấy 3-4 giọt serum thoa đều lên da mặt và cổ, vỗ nhẹ nhàng trong 30 giây để dưỡng chất thẩm thấu tối đa.",
+        "usage": "Sau bước toner, nhỏ 2-3 giọt serum lên da mặt, tán đều theo chiều kết cấu da và vỗ nhẹ để dưỡng chất thẩm thấu. Dùng 2 lần/ngày sáng và tối.",
         "gallery": [
           "/assets/images/catalog/neuraderm/neura-7-img-2.png",
           "/assets/images/catalog/neuraderm/neura-7-img-3.png"
@@ -1297,12 +1225,32 @@ export const brandsData = [
       {
         "id": "neura-16",
         "name": "Neuraderm Neuro Lacto Moisturizer",
-        "spec": "Chai pump",
+        "stock": "Hết hàng",
+        "spec": "Tuýp 80ml",
         "tag": "Kem dưỡng ẩm men vi sinh",
-        "desc": "Kem dưỡng ẩm dòng Neuro Lacto với M.Biome™ BTI + LACTO, hoàn thiện bộ Toner – Serum – Moisturizer giúp cân bằng và giữ ẩm cho da nhạy cảm.",
-        "usage": "Sau serum, lấy 1–2 lần nhấn thoa đều lên mặt và cổ, sáng và tối.",
-        "ingredients": [],
-        "benefits": [],
+        "desc": "Cải thiện độ ẩm bề mặt da tức thì, hạn chế tình trạng mất nước xuyên biểu bì, cân bằng hệ vi sinh và tăng cường hàng rào bảo vệ da lành tính.",
+        "usage": "Dùng sau bước serum. Lấy lượng kem bằng hạt đậu lớn chấm lên 5 điểm trên khuôn mặt, thoa đều và massage nhẹ nhàng để khóa ẩm. Dùng sáng và tối.",
+        "ingredients": [
+          {
+            "name": "Lactobacillus",
+            "desc": ""
+          },
+          {
+            "name": "Ceramide NP",
+            "desc": ""
+          },
+          {
+            "name": "Bơ hạt mỡ",
+            "desc": ""
+          },
+          {
+            "name": "Chiết xuất Mận châu Âu",
+            "desc": "Đạt chứng nhận thuần chay Anh Quốc - The Vegan Society"
+          }
+        ],
+        "benefits": [
+          "Cải thiện độ ẩm bề mặt da tức thì, hạn chế tình trạng mất nước xuyên biểu bì, cân bằng hệ vi sinh và tăng cường hàng rào bảo vệ da lành tính."
+        ],
         "video": null,
         "driveVideoId": null,
         "driveVideoUrl": null,
@@ -1313,6 +1261,7 @@ export const brandsData = [
       {
         "id": "neura-17",
         "name": "Neuraderm Protective Facial Balm",
+        "stock": "Hết hàng",
         "spec": "Hũ 30g",
         "tag": "Sáp dưỡng bảo vệ da",
         "desc": "Balm dưỡng với M.Biome™ BTI + V-Naive, tạo lớp bảo vệ cho vùng da khô, nhạy cảm.",
@@ -1329,38 +1278,32 @@ export const brandsData = [
       {
         "id": "neura-2",
         "name": "Neuraderm Calming Mist",
-        "spec": "Chai xịt 100ml",
+        "stock": "Hết hàng",
+        "spec": "Chai 100ml",
         "image": "/assets/images/catalog/neuraderm/neura-2.jpg",
         "tag": "Xịt khoáng cấp ẩm làm dịu tức thì",
-        "desc": "Tia xịt sương nano siêu mịn phân tán dưỡng chất peptide làm dịu da cấp tốc, hạ nhiệt độ bề mặt da và cung cấp độ ẩm sinh học suốt ngày dài.",
+        "desc": "Cấp ẩm phun sương siêu mịn giúp làm dịu nhanh tình trạng da mẩn đỏ, khô rát do điều hòa hoặc nắng nóng; hỗ trợ phục hồi da nhạy cảm và tạo độ căng bóng tự nhiên.",
         "video": "/assets/videos/neuraderm/neuraderm_mist.mp4",
         "driveVideoId": null,
         "driveVideoUrl": null,
         "ingredients": [
           {
-            "name": "Phức hợp Peptide M.Biome BTX™",
-            "desc": "Kích hoạt thụ thể tế bào da, làm mờ các dấu hiệu mệt mỏi và duy trì độ đàn hồi căng mọng."
+            "name": "Aurora Ceramide",
+            "desc": "Phức hợp 5 loại Ceramide"
           },
           {
-            "name": "Nước khoáng núi lửa Jeju",
-            "desc": "Giàu khoáng chất vi lượng quý giá (Silica, Canxi, Magie) củng cố lớp màng bảo vệ biểu bì."
+            "name": "M.BiomeV-Naive Exosome",
+            "desc": ""
           },
           {
-            "name": "Chiết xuất Trà xanh Boseong",
-            "desc": "Chống oxy hóa mạnh mẽ, trung hòa gốc tự do sinh ra từ ánh nắng và ánh sáng xanh màn hình máy tính."
-          },
-          {
-            "name": "Panthenol & Betaine",
-            "desc": "Hút ẩm tức thì và khóa các phân tử ẩm siêu mịn trên bề mặt da suốt cả ngày dài."
+            "name": "Chiết xuất Nấm men",
+            "desc": ""
           }
         ],
         "benefits": [
-          "Đầu xịt siêu mịn tạo hạt sương nano vi điểm, thẩm thấu ngay tức khắc mà không làm hỏng lớp trang điểm.",
-          "Hạ nhiệt độ bề mặt da ngay 2-3°C, xua tan cảm giác bức bối, khô rát khi làm việc trong phòng điều hòa.",
-          "Cung cấp độ ẩm và dưỡng chất peptide chống lão hóa tiện lợi mọi lúc mọi nơi.",
-          "Tạo hiệu ứng làn da ngậm nước căng bóng (Dewy Glow) tự nhiên suốt 12 giờ."
+          "Cấp ẩm phun sương siêu mịn giúp làm dịu nhanh tình trạng da mẩn đỏ, khô rát do điều hòa hoặc nắng nóng; hỗ trợ phục hồi da nhạy cảm và tạo độ căng bóng tự nhiên."
         ],
-        "usage": "Giữ chai xịt cách mặt 20-30cm, nhắm mắt và xịt đều 3-4 lần khắp mặt. Để khô tự nhiên hoặc vỗ nhẹ. Sử dụng bất cứ khi nào cảm thấy da khô hoặc căng thẳng.",
+        "usage": "Giữ chai cách mặt khoảng 20cm, nhắm mắt và xịt đều 2-3 lần khắp khuôn mặt. Vỗ nhẹ cho tinh chất thấm vào da. Dùng bất cứ khi nào da cần cấp ẩm hoặc sau bước trang điểm.",
         "gallery": [
           "/assets/images/catalog/neuraderm/neura-2-img-2.png",
           "/assets/images/catalog/neuraderm/neura-2-img-3.png"
@@ -1373,35 +1316,41 @@ export const brandsData = [
         "spec": "Tuýp 50ml (SPF50+ PA++++)",
         "image": "/assets/images/catalog/neuraderm/neura-5.jpg",
         "tag": "Kem chống nắng phổ rộng Medytox",
-        "desc": "Kem chống nắng quang phổ y khoa kết hợp dưỡng ẩm tế bào sinh học, chống tia UVA/UVB toàn diện mà không gây vệt trắng, bết dính hay bít tắc chân lông.",
+        "desc": "Kem chống nắng vật lý lai hóa học chỉ số SPF 50+, PA++++ bảo vệ da toàn diện trước tia UVA/UVB.",
         "video": "/assets/videos/neuraderm/neuraderm_suncream.mp4",
         "driveVideoId": null,
         "driveVideoUrl": null,
         "ingredients": [
           {
-            "name": "Màng lọc quang phổ rộng thế hệ mới",
-            "desc": "Kết hợp Tinosorb S và Uvinul A Plus chống lại cả tia UVA dài, UVB và tia hồng ngoại gây nám sạm."
+            "name": "Màng lọc chống nắng: Titanium Dioxide",
+            "desc": ""
           },
           {
-            "name": "M.Biome BTX™ Peptide chống lão hóa",
-            "desc": "Bảo vệ tế bào da trước hiện tượng đứt gãy sợi collagen do ánh sáng mặt trời (Photoaging)."
+            "name": "Aluminum Hydroxide",
+            "desc": ""
           },
           {
-            "name": "Niacinamide 2%",
-            "desc": "Ức chế vận chuyển melanin lên bề mặt da, ngăn ngừa sự hình thành tàn nhang và đốm nâu mới."
+            "name": "Mexoryl XS",
+            "desc": ""
           },
           {
-            "name": "Chiết xuất Hoa trà Camellia & Hyaluronic",
-            "desc": "Cấp ẩm làm mềm da, ngăn hiện tượng khô mốc phấn khi hoạt động ngoài trời."
+            "name": "Tinosorb S",
+            "desc": ""
+          },
+          {
+            "name": "Uvinul T 150",
+            "desc": ""
+          },
+          {
+            "name": "Glycerin",
+            "desc": ""
           }
         ],
         "benefits": [
-          "Chỉ số chống nắng tối đa SPF50+ PA++++ đạt chứng nhận kiểm nghiệm lâm sàng độc lập tại Hàn Quốc.",
-          "Chất kem mỏng nhẹ tan trên da như sữa dưỡng, hoàn toàn không để lại vệt trắng, bết dính hay bóng nhờn.",
-          "Không cay mắt, không gây bít tắc sinh mụn, phù hợp sử dụng hằng ngày cho mọi loại da kể cả da dầu mụn.",
-          "Bảo vệ toàn diện trước ánh sáng xanh từ thiết bị điện thoại và máy tính văn phòng."
+          "Kem chống nắng vật lý lai hóa học chỉ số SPF 50+, PA++++ bảo vệ da toàn diện trước tia UVA/UVB.",
+          "Nâng tone sáng hồng tự nhiên có thể thay thế kem lót trang điểm, hỗ trợ ngăn ngừa sạm nám và lão hóa sớm."
         ],
-        "usage": "Sử dụng ở bước cuối cùng trong chu trình dưỡng da buổi sáng. Lấy lượng kem bằng 2 ngón tay thoa đều khắp mặt và cổ trước khi ra ngoài 15-20 phút. Thoa lại sau 4-5 tiếng nếu hoạt động nhiều ngoài nắng.",
+        "usage": "Dùng vào buổi sáng ở bước cuối cùng của chu trình dưỡng da (trước trang điểm). Lấy lượng khoảng 2 đốt ngón tay, chấm đều và tán mỏng khắp mặt, cổ trước khi ra nắng 15 phút. Thoa lại sau 3-4 giờ nếu hoạt động ngoài trời.",
         "gallery": [
           "/assets/images/catalog/neuraderm/neura-5-img-2.png",
           "/assets/images/catalog/neuraderm/neura-5-img-3.png"
@@ -1449,95 +1398,6 @@ export const brandsData = [
           "/assets/images/catalog/neuraderm/neura-3-img-2.webp",
           "/assets/images/catalog/neuraderm/neura-3-img-3.webp"
         ],
-        "line": "neura-basic"
-      },
-      {
-        "id": "neura-6",
-        "name": "뉴라덤 엠디 크림 (의료기기 1등급)",
-        "spec": "180g 튜브 (의료기기 1등급)",
-        "image": "/assets/images/catalog/neuraderm/neura-6.jpg",
-        "tag": "피부 보호 의료기기 공인 크림",
-        "desc": "화상, 건조 피부, 피부과 시술 후 손상된 피부 부위를 물리적으로 보호하고 수분을 유지해주는 한국 식약처 공인 의료기기 크림.",
-        "video": null,
-        "driveVideoId": null,
-        "driveVideoUrl": null,
-        "ingredients": [
-          {
-            "name": "한국 식약처 공인 의료기기 1등급 처방",
-            "desc": "손상된 피부 장벽을 물리적으로 보호하는 공인 메디컬 디바이스 크림."
-          },
-          {
-            "name": "정제 호호바씨 오일",
-            "desc": "인체 피지 구조와 가장 유사한 생체 친화적 제형으로 모공을 막지 않고 스며듭니다."
-          },
-          {
-            "name": "고순도 바이오 세라마이드 3",
-            "desc": "손상된 각질층을 치밀하게 결합하여 외부 유해균 침투를 완벽히 차단합니다."
-          },
-          {
-            "name": "천연 토코페롤 (Vitamin E)",
-            "desc": "세포막 산화를 방지하고 상처 부위의 유연성을 증진합니다."
-          }
-        ],
-        "benefits": [
-          "한국 식약처 1등급 의료기기 인증, 피부과 전문의가 화상 및 아토피성 건조 피부에 처방.",
-          "물리적 무균 보호막을 형성하여 2차 감염 및 외부 세균 침입을 완벽 차단합니다.",
-          "극심한 건조와 가려움증을 48시간 이상 집중 케어하는 고밀도 보습.",
-          "스테로이드, 파라벤, 인공향료, 색소 무첨가로 온 가족 안심 처방."
-        ],
-        "usage": "세안 또는 목욕 후 건조하거나 상처·자극받은 피부 부위에 적당량을 덜어 부드럽게 펴 발라줍니다 (하루 2~3회 수시 덧바름 권장).",
-        "gallery": [
-          "/assets/images/catalog/neuraderm/neura-6-img-1.png",
-          "/assets/images/catalog/neuraderm/neura-6-img-2.png"
-        ],
-        "line": "neura-basic"
-      },
-      {
-        "id": "neura-11",
-        "name": "뉴라덤 에이지 디펜스 바이오 마스크팩",
-        "spec": "5매입 (30g x 5)",
-        "tag": "M.Biome™ BTI 안티에이징 마스크",
-        "desc": "M.Biome™ BTI 복합체를 담은 시트 마스크로, 노화 징후가 보이는 피부를 매끄럽고 탄력 있게 가꿔 줍니다.",
-        "usage": "세안 후 토너로 정돈한 뒤 15~20분간 부착하고, 제거 후 남은 에센스를 가볍게 두드려 흡수시킵니다.",
-        "ingredients": [],
-        "benefits": [],
-        "video": null,
-        "driveVideoId": null,
-        "driveVideoUrl": null,
-        "image": "/assets/images/catalog/neuraderm/neura-11.jpg",
-        "gallery": [],
-        "line": "neura-basic"
-      },
-      {
-        "id": "neura-12",
-        "name": "뉴라덤 리페어 리프팅 크림 마스크팩",
-        "spec": "5매입 (30g x 5)",
-        "tag": "BTI + V-EGF/bFGF 리프팅 크림 마스크",
-        "desc": "M.Biome™ BTI + V-EGF/bFGF를 담은 크림 마스크로, 피부 회복과 탄력 개선을 돕습니다.",
-        "usage": "세안 후 토너로 정돈한 뒤 15~20분간 부착하고, 제거 후 남은 에센스를 가볍게 두드려 흡수시킵니다.",
-        "ingredients": [],
-        "benefits": [],
-        "video": null,
-        "driveVideoId": null,
-        "driveVideoUrl": null,
-        "image": "/assets/images/catalog/neuraderm/neura-12.jpg",
-        "gallery": [],
-        "line": "neura-basic"
-      },
-      {
-        "id": "neura-13",
-        "name": "뉴라덤 하이드로 브라이트닝 마스크팩",
-        "spec": "5매입 (30g x 5)",
-        "tag": "BTI + V-TRX 수분·브라이트닝 마스크",
-        "desc": "M.Biome™ BTI + V-TRX를 담은 시트 마스크로, 수분을 공급하고 피부 톤을 맑게 가꿔 줍니다.",
-        "usage": "세안 후 토너로 정돈한 뒤 15~20분간 부착하고, 제거 후 남은 에센스를 가볍게 두드려 흡수시킵니다.",
-        "ingredients": [],
-        "benefits": [],
-        "video": null,
-        "driveVideoId": null,
-        "driveVideoUrl": null,
-        "image": "/assets/images/catalog/neuraderm/neura-13.jpg",
-        "gallery": [],
         "line": "neura-basic"
       },
       {
@@ -1741,6 +1601,7 @@ export const brandsData = [
       {
         "id": "neura-16",
         "name": "뉴라덤 뉴로 락토 모이스처라이저",
+        "stock": "품절",
         "spec": "펌프 용기",
         "tag": "포스트바이오틱 보습 크림",
         "desc": "M.Biome™ BTI + LACTO를 담은 뉴로 락토 라인 보습제로, 토너–세럼–모이스처라이저 루틴을 완성해 민감 피부의 균형과 보습을 돕습니다.",
@@ -1757,6 +1618,7 @@ export const brandsData = [
       {
         "id": "neura-17",
         "name": "뉴라덤 프로텍티브 페이셜 밤",
+        "stock": "품절",
         "spec": "30g",
         "tag": "피부 보호 밤",
         "desc": "M.Biome™ BTI + V-Naive를 담은 페이셜 밤으로, 건조하고 민감한 부위에 보호막을 형성합니다.",
@@ -1773,6 +1635,7 @@ export const brandsData = [
       {
         "id": "neura-2",
         "name": "뉴라덤 카밍 미스트",
+        "stock": "품절",
         "spec": "100ml",
         "image": "/assets/images/catalog/neuraderm/neura-2.jpg",
         "tag": "급속 진정 안개 분사 미스트",
@@ -1909,12 +1772,29 @@ export const brandsData = [
       {
         "id": "stemc-5",
         "name": "MediPharm Stem C Cleansing Water",
-        "spec": "Chai pump",
+        "stock": "Hết hàng",
+        "spec": "Chai 245ml",
         "tag": "Nước tẩy trang làm sạch sâu",
-        "desc": "Nước tẩy trang dòng Stem C (Skin Moisturizing Deep Cleansing Water), làm sạch lớp trang điểm và bụi bẩn đồng thời giữ ẩm cho da.",
-        "usage": "Thấm nước tẩy trang ra bông, lau nhẹ nhàng khắp mặt, mắt và môi cho đến khi bông sạch.",
-        "ingredients": [],
-        "benefits": [],
+        "desc": "Làm sạch lớp trang điểm, kem chống nắng và bụi bẩn dịu nhẹ mà vẫn duy trì hệ vi sinh cân bằng trên da.",
+        "usage": "Thấm ướt bông tẩy trang với sản phẩm, lau nhẹ nhàng khắp mặt, vùng mắt và môi theo chiều từ trong ra ngoài cho đến khi bông sạch hoàn toàn. Rửa lại với sữa rửa mặt.",
+        "ingredients": [
+          {
+            "name": "Lợi khuẩn Lactobacillus",
+            "desc": ""
+          },
+          {
+            "name": "Panthenol",
+            "desc": ""
+          },
+          {
+            "name": "Niacinamide",
+            "desc": ""
+          }
+        ],
+        "benefits": [
+          "Làm sạch lớp trang điểm, kem chống nắng và bụi bẩn dịu nhẹ mà vẫn duy trì hệ vi sinh cân bằng trên da.",
+          "Lợi khuẩn Lactobacillus hỗ trợ làm sạch lớp tế bào sừng già cỗi nhẹ nhàng, cho da thông thoáng mịn màng."
+        ],
         "video": null,
         "driveVideoId": null,
         "driveVideoUrl": null,
@@ -1927,38 +1807,35 @@ export const brandsData = [
       {
         "id": "stemc-4",
         "name": "Stem C Toner",
-        "spec": "Chai 150ml",
+        "spec": "Chai 250ml",
         "image": "/assets/images/catalog/medipharm/stemc-4.jpg",
         "tag": "Nước hoa hồng tế bào gốc",
-        "desc": "Nước hoa hồng cân bằng pH sinh học giàu dưỡng chất tế bào gốc Callus, cấp ẩm đa tầng và mở đường dẫn tế bào tăng hấp thu dưỡng chất cho các bước tiếp theo.",
+        "desc": "Làm dịu nhanh làn da dễ mẫn cảm, giảm tình trạng ửng đỏ và kích ứng; cân bằng hệ vi sinh tự nhiên, phục hồi hàng rào bảo vệ và hỗ trợ cải thiện độ đàn hồi cho da.",
         "video": null,
         "driveVideoId": null,
         "driveVideoUrl": null,
         "ingredients": [
           {
-            "name": "Tế bào gốc thực vật Callus siêu phân tử",
-            "desc": "Kích hoạt chu trình thay da tự nhiên (Cell Turnover) nhanh hơn 30%, tái sinh bề mặt da non mịn."
+            "name": "7% Dịch nuôi cấy tế bào gốc tủy xương",
+            "desc": ""
           },
           {
-            "name": "Axit Hyaluronic đa tầng",
-            "desc": "Liên kết phân tử nước làm căng mọng màng tế bào ngay sau bước rửa mặt."
+            "name": "Lợi khuẩn Lactobacillus",
+            "desc": ""
           },
           {
-            "name": "Chiết xuất rễ cây Mẫu Đơn hoàng gia",
-            "desc": "Nuôi dưỡng làn da hồng hào, đào thải độc tố và chống oxy hóa mạnh mẽ."
+            "name": "Niacinamide",
+            "desc": ""
           },
           {
-            "name": "Allantoin sinh học & Betaine",
-            "desc": "Làm dịu lớp sừng tế bào thô ráp, khôi phục độ pH sinh học lý tưởng."
+            "name": "Panthenol",
+            "desc": ""
           }
         ],
         "benefits": [
-          "Nước hoa hồng tế bào gốc hồi sinh làn da thô ráp mệt mỏi, bổ sung dưỡng chất tế bào tức thì.",
-          "Mở các kênh dẫn nước Aquaporin giúp các bước serum và kem dưỡng tiếp theo hấp thu sâu hơn 300%.",
-          "Làm mềm và nới lỏng tế bào sừng già cỗi, giảm thô ráp và làm sáng các vùng da xỉn màu.",
-          "Công thức dịu nhẹ 0% cồn, tạo cảm giác sảng khoái mát lành ngay khi thoa lên da."
+          "Làm dịu nhanh làn da dễ mẫn cảm, giảm tình trạng ửng đỏ và kích ứng; cân bằng hệ vi sinh tự nhiên, phục hồi hàng rào bảo vệ và hỗ trợ cải thiện độ đàn hồi cho da."
         ],
-        "usage": "Sau khi rửa mặt, thấm đẫm ra bông cotton lau nhẹ khắp mặt, hoặc vỗ trực tiếp bằng tay 2-3 lớp theo phương pháp 7-Skin để tạo hiệu ứng căng bóng Glass Skin.",
+        "usage": "Dùng ngay sau bước rửa mặt sáng và tối. Thấm toner ra bông tẩy trang lau nhẹ toàn mặt hoặc vỗ trực tiếp bằng tay cho thẩm thấu.",
         "gallery": [
           "/assets/images/catalog/medipharm/stemc-4-g1.jpg",
           "/assets/images/catalog/medipharm/stemc-4-g2.jpg"
@@ -1968,12 +1845,32 @@ export const brandsData = [
       {
         "id": "stemc-6",
         "name": "MediPharm Stem C Repair Lotion",
-        "spec": "Chai pump",
+        "stock": "Hết hàng",
+        "spec": "Chai 250ml",
         "tag": "Lotion phục hồi hàng rào da",
-        "desc": "Lotion dòng Stem C, hỗ trợ phục hồi làn da và cải thiện hàng rào bảo vệ da.",
-        "usage": "Sau toner, lấy lượng vừa đủ thoa đều lên mặt và cổ, sáng và tối.",
-        "ingredients": [],
-        "benefits": [],
+        "desc": "Cấp ẩm và khóa ẩm dịu nhẹ, làm dịu da kích ứng, cân bằng hệ vi sinh và củng cố hàng rào bảo vệ giúp làn da khỏe mạnh, mềm mịn.",
+        "usage": "Sử dụng sau bước Toner/Serum. Lấy lượng sữa dưỡng vừa đủ thoa đều khắp mặt và cổ, vỗ nhẹ để dưỡng chất thấm sâu. Dùng sáng và tối.",
+        "ingredients": [
+          {
+            "name": "7% Dịch nuôi cấy tế bào gốc tủy xương",
+            "desc": ""
+          },
+          {
+            "name": "Lợi khuẩn Lactobacillus",
+            "desc": ""
+          },
+          {
+            "name": "Niacinamide",
+            "desc": ""
+          },
+          {
+            "name": "Panthenol",
+            "desc": ""
+          }
+        ],
+        "benefits": [
+          "Cấp ẩm và khóa ẩm dịu nhẹ, làm dịu da kích ứng, cân bằng hệ vi sinh và củng cố hàng rào bảo vệ giúp làn da khỏe mạnh, mềm mịn."
+        ],
         "video": null,
         "driveVideoId": null,
         "driveVideoUrl": null,
@@ -1986,12 +1883,40 @@ export const brandsData = [
       {
         "id": "stemc-2",
         "name": "MediPharm Stem C Revitalizing Cream",
-        "spec": "Hũ 50g",
+        "stock": "Hết hàng",
+        "spec": "Hũ 50ml",
         "tag": "Kem dưỡng tái tạo tế bào gốc",
-        "desc": "Kem dưỡng dòng Stem C với chiết xuất tế bào gốc thực vật, 8 loại axit amin, axit hyaluronic, adenosine và chiết xuất hà thủ ô đỏ.",
-        "usage": "Bước cuối chu trình dưỡng, lấy lượng vừa đủ thoa đều và massage nhẹ đến khi thẩm thấu.",
-        "ingredients": [],
-        "benefits": [],
+        "desc": "Cấp ẩm sâu mát lành giúp hồi sinh làn da khô ráp, tăng cường độ đàn hồi và hàng rào bảo vệ da; hỗ trợ chống oxy hóa, dưỡng da căng mịn và tươi sáng đều màu.",
+        "usage": "Dùng ở bước dưỡng ẩm cuối cùng sáng và tối. Lấy lượng kem vừa đủ bằng thìa đi kèm, thoa đều lên mặt và cổ, massage nhẹ nhàng cho thấm hết.",
+        "ingredients": [
+          {
+            "name": "Dịch nuôi cấy tế bào gốc thực vật",
+            "desc": ""
+          },
+          {
+            "name": "8 loại Axit amin",
+            "desc": ""
+          },
+          {
+            "name": "Adenosine",
+            "desc": ""
+          },
+          {
+            "name": "Hyaluronic Acid",
+            "desc": ""
+          },
+          {
+            "name": "Chiết xuất Hà thủ ô đỏ",
+            "desc": ""
+          },
+          {
+            "name": "Niacinamide",
+            "desc": ""
+          }
+        ],
+        "benefits": [
+          "Cấp ẩm sâu mát lành giúp hồi sinh làn da khô ráp, tăng cường độ đàn hồi và hàng rào bảo vệ da; hỗ trợ chống oxy hóa, dưỡng da căng mịn và tươi sáng đều màu."
+        ],
         "video": "/assets/videos/stem-c/stemc_video_1.mp4",
         "driveVideoId": null,
         "driveVideoUrl": null,
@@ -2009,35 +1934,29 @@ export const brandsData = [
         "spec": "Tuýp 50ml (SPF50+ PA++++)",
         "image": "/assets/images/catalog/medipharm/stemc-3.jpg",
         "tag": "Kem chống nắng tế bào gốc",
-        "desc": "Kem chống nắng tế bào gốc thế hệ mới, màng lọc bảo vệ tế bào trước tia UVA/UVB và ánh sáng xanh HEV, chất kem mỏng nhẹ thấm nhanh không để lại vệt trắng.",
+        "desc": "Chỉ số SPF 50, PA++++ với hệ 5 màng lọc chống nắng tiên tiến giúp bảo vệ da tối ưu trước tia UV, kết cấu thấm nhanh không bết dính.",
         "video": "/assets/videos/stem-c/stemc_video_2.mp4",
         "driveVideoId": null,
         "driveVideoUrl": null,
         "ingredients": [
           {
-            "name": "Dịch nuôi cấy Tế bào gốc thực vật Callus",
-            "desc": "Bảo vệ màng tế bào gốc biểu bì trước tác động phá hủy cấu trúc của tia bức xạ nhiệt."
+            "name": "5 màng lọc chống nắng",
+            "desc": "Zinc Oxide, Titanium Dioxide, Diethylamino Hydroxybenzoyl Hexyl Benzoate, Ethylhexyl Methoxycinnamate, Bis-Ethylhexyloxyphenol Methoxyphenyl Triazine, Avobenzone"
           },
           {
-            "name": "Màng lọc vật lý lai hóa học thế hệ mới",
-            "desc": "Chỉ số SPF50+ PA++++ cản phá 98.5% tia cực tím UVA/UVB và tia HEV."
+            "name": "Niacinamide",
+            "desc": ""
           },
           {
-            "name": "Chiết xuất Rau má Centella & Niacinamide",
-            "desc": "Kháng viêm làm dịu mát làn da bỏng rát và ngăn ngừa hình thành vết nám sạm."
-          },
-          {
-            "name": "Phức hợp cấp ẩm Hyaluronic & Allantoin",
-            "desc": "Cung cấp độ ẩm liên tục, ngăn ngừa hiện tượng khô da do mất nước dưới nắng nóng."
+            "name": "Panthenol",
+            "desc": ""
           }
         ],
         "benefits": [
-          "Kem chống nắng tế bào gốc bảo vệ tế bào toàn diện đạt chuẩn phòng lab y khoa Hàn Quốc.",
-          "Chất kem dạng nước siêu nhẹ (Water-drop), thẩm thấu ngay sau 5 giây không để lại vệt trắng hay bết dính.",
-          "Kiểm soát dầu nhờn vùng chữ T xuất sắc, duy trì lớp finish khô thoáng mịn màng suốt cả ngày dài.",
-          "Kháng nước mồ hôi, thích hợp cho hoạt động ngoài trời, thể thao biển và thời tiết nắng nóng nhiệt đới."
+          "Chỉ số SPF 50, PA++++ với hệ 5 màng lọc chống nắng tiên tiến giúp bảo vệ da tối ưu trước tia UV, kết cấu thấm nhanh không bết dính.",
+          "Bổ sung Niacinamide và Panthenol giúp làm dịu, phù hợp cả làn da nhạy cảm."
         ],
-        "usage": "Thoa đều một lượng kem bằng 2 ngón tay lên mặt và cổ trước khi tiếp xúc ánh nắng 15-20 phút. Thoa lại sau mỗi 4 tiếng nếu tiếp xúc với nước hoặc hoạt động thể thao ngoài trời.",
+        "usage": "Lấy lượng kem chống nắng vừa đủ thoa đều khắp mặt và cổ vào buổi sáng trước khi tiếp xúc ánh nắng 15 phút. Thoa lại sau 3-4 giờ để duy trì hiệu quả bảo vệ.",
         "gallery": [
           "/assets/images/catalog/medipharm/stemc-3-g1.jpg",
           "/assets/images/catalog/medipharm/stemc-3-g2.jpg",
@@ -2051,35 +1970,29 @@ export const brandsData = [
         "spec": "Tuýp 50ml (SPF50+ PA++++)",
         "image": "/assets/images/catalog/medipharm/stemc-1.jpg",
         "tag": "Kem nền dưỡng sinh học đa năng",
-        "desc": "Kem BB tích hợp tế bào gốc thực vật đa năng: che phủ hoàn hảo khuyết điểm, nâng tông căng bóng chuẩn Glass Skin Hàn Quốc và chống nắng bảo vệ toàn diện.",
+        "desc": "Hỗ trợ che phủ khuyết điểm tự nhiên, làm đều màu và nâng tông sáng mịn tinh tế cho làn da xỉn màu.",
         "video": "/assets/videos/stem-c/stemc_video_3.mp4",
         "driveVideoId": null,
         "driveVideoUrl": null,
         "ingredients": [
           {
-            "name": "Dịch chiết Tế bào gốc thực vật Callus 98%",
-            "desc": "Nuôi cấy vô trùng từ công nghệ sinh học Hàn Quốc, tái sinh nguyên bào sợi và cấu trúc collagen."
+            "name": "Collagen thủy phân phân tử nhỏ",
+            "desc": ""
           },
           {
-            "name": "Khoáng chất tán sáng ngọc trai quang học",
-            "desc": "Hạt vi khoáng bắt sáng tự nhiên tạo hiệu ứng Glass Skin căng mọng chuẩn sao Hàn."
+            "name": "Natri Hyaluronate",
+            "desc": "Sodium Hyaluronate"
           },
           {
-            "name": "Màng lọc UV kép SPF50+ PA++++",
-            "desc": "Chống nắng phổ rộng bảo vệ tế bào gốc khỏi tổn thương do tia UVA/UVB và ánh sáng xanh."
-          },
-          {
-            "name": "Niacinamide & Adenosine kép",
-            "desc": "Bộ đôi hoạt chất dưỡng trắng mờ nám và nâng cơ xóa mờ nếp nhăn biểu cảm."
+            "name": "Panthenol",
+            "desc": ""
           }
         ],
         "benefits": [
-          "Giải pháp 3 trong 1 hoàn hảo: Kem nền che khuyết điểm + Tinh chất tế bào gốc dưỡng trắng + Kem chống nắng y khoa.",
-          "Độ che phủ khuyết điểm hoàn hảo nhưng kết cấu cực kỳ mỏng nhẹ, không gây bí tắc hay mốc nền.",
-          "Tạo hiệu ứng làn da căng bóng trong suốt như gương (Glass Skin) tự nhiên suốt 16 giờ.",
-          "Chống trôi nước, kiềm dầu vùng chữ T và điều chỉnh phù hợp với mọi sắc độ da châu Á."
+          "Hỗ trợ che phủ khuyết điểm tự nhiên, làm đều màu và nâng tông sáng mịn tinh tế cho làn da xỉn màu.",
+          "Bổ sung Collagen thủy phân và Panthenol giúp giữ ẩm, không gây khô mốc hay nhờn rít nặng mặt."
         ],
-        "usage": "Sau các bước dưỡng da cơ bản, lấy một lượng kem BB bằng hạt đậu chấm đều lên trán, mũi, hai má và cằm. Dùng bông mút hoặc đầu ngón tay tán đều từ trong ra ngoài.",
+        "usage": "Sau bước dưỡng ẩm và chống nắng buổi sáng, lấy lượng BB Cream vừa đủ chấm lên các điểm trên khuôn mặt, dùng mút trang điểm hoặc ngón tay tán đều mỏng mịn.",
         "gallery": [
           "/assets/images/catalog/medipharm/stemc-1-g1.jpg",
           "/assets/images/catalog/medipharm/stemc-1-g2.jpg",
@@ -2095,10 +2008,22 @@ export const brandsData = [
         "tag": "Mờ thâm nám & dưỡng sáng da chuyên sâu",
         "desc": "Kem dưỡng chuyên sâu DBB LAB ứng dụng phức hợp Kojic Acid Dipalmitate 3% (dạng este ổn định cao) kết hợp Niacinamide, Glycerin và chiết xuất Rau má Centella Asiatica, hỗ trợ làm mờ các đốm nâu, sạm nám, tàn nhang, đồng thời cấp ẩm sâu và tăng cường độ đàn hồi cho làn da.",
         "ingredients": [
-          { "name": "Kojic Acid Dipalmitate (3%)", "desc": "Dạng este cải tiến có độ bền nhiệt và ánh sáng vượt trội, ức chế enzyme Tyrosinase ngăn ngừa hình thành hắc sắc tố Melanin." },
-          { "name": "Niacinamide (Vitamin B3)", "desc": "Ngăn chặn vận chuyển melanosome lên tế bào sừng, kháng viêm, làm sáng đều màu da và se khít chân lông." },
-          { "name": "Centella Asiatica Leaf Extract (Rau má)", "desc": "Làm dịu da, kháng viêm, kích thích tăng sinh collagen và phục hồi hàng rào màng ẩm tự nhiên." },
-          { "name": "Sodium Hyaluronate & Glycerin", "desc": "Hút ẩm đa tầng, duy trì độ mềm mịn suốt ngày dài và ngăn ngừa mất nước qua biểu bì." }
+          {
+            "name": "Kojic Acid Dipalmitate (3%)",
+            "desc": "Dạng este cải tiến có độ bền nhiệt và ánh sáng vượt trội, ức chế enzyme Tyrosinase ngăn ngừa hình thành hắc sắc tố Melanin."
+          },
+          {
+            "name": "Niacinamide (Vitamin B3)",
+            "desc": "Ngăn chặn vận chuyển melanosome lên tế bào sừng, kháng viêm, làm sáng đều màu da và se khít chân lông."
+          },
+          {
+            "name": "Centella Asiatica Leaf Extract (Rau má)",
+            "desc": "Làm dịu da, kháng viêm, kích thích tăng sinh collagen và phục hồi hàng rào màng ẩm tự nhiên."
+          },
+          {
+            "name": "Sodium Hyaluronate & Glycerin",
+            "desc": "Hút ẩm đa tầng, duy trì độ mềm mịn suốt ngày dài và ngăn ngừa mất nước qua biểu bì."
+          }
         ],
         "benefits": [
           "Hỗ trợ làm mờ sạm nám, tàn nhang, thâm mụn và đốm nâu cứng đầu.",
@@ -2121,10 +2046,22 @@ export const brandsData = [
         "tag": "Dưỡng trắng mờ nám chuyên sâu · Thay thế Hydroquinone",
         "desc": "Kem dưỡng sáng da đột phá với nồng độ Alpha Arbutin 7% tinh khiết kết hợp Niacinamide 2% và chiết xuất thực vật quả mọng, ức chế enzyme Tyrosinase mạnh mẽ, giảm thâm nám, làm đều màu da và mang lại làn da trắng hồng rạng rỡ an toàn chuẩn y khoa sau 4-8 tuần.",
         "ingredients": [
-          { "name": "Alpha-Arbutin 7% tinh khiết", "desc": "Nồng độ tối ưu ức chế hoạt tính Tyrosinase mạnh gấp 10 lần Beta-Arbutin, cắt đứt chuỗi sản sinh Melanin, giải pháp hạ liều an toàn thay thế Hydroquinone." },
-          { "name": "Niacinamide 2% (Vitamin B3)", "desc": "Ngăn chặn vận chuyển túi melanosome lên bề mặt tế bào sừng, kháng viêm, củng cố hàng rào lipid và làm sáng đều màu da." },
-          { "name": "Alpha-Bisabolol", "desc": "Hoạt chất làm dịu sinh học chiết xuất Cúc La Mã, phục hồi da nhạy cảm và tăng khả năng dung nạp hoạt chất sáng da." },
-          { "name": "Chiết xuất thực vật quả mọng (Việt quất, Dâu tây)", "desc": "Giàu polyphenol chống oxy hóa mạnh mẽ, bảo vệ tế bào da khỏi gốc tự do và kích thích tái sinh tế bào mới." }
+          {
+            "name": "Alpha-Arbutin 7% tinh khiết",
+            "desc": "Nồng độ tối ưu ức chế hoạt tính Tyrosinase mạnh gấp 10 lần Beta-Arbutin, cắt đứt chuỗi sản sinh Melanin, giải pháp hạ liều an toàn thay thế Hydroquinone."
+          },
+          {
+            "name": "Niacinamide 2% (Vitamin B3)",
+            "desc": "Ngăn chặn vận chuyển túi melanosome lên bề mặt tế bào sừng, kháng viêm, củng cố hàng rào lipid và làm sáng đều màu da."
+          },
+          {
+            "name": "Alpha-Bisabolol",
+            "desc": "Hoạt chất làm dịu sinh học chiết xuất Cúc La Mã, phục hồi da nhạy cảm và tăng khả năng dung nạp hoạt chất sáng da."
+          },
+          {
+            "name": "Chiết xuất thực vật quả mọng (Việt quất, Dâu tây)",
+            "desc": "Giàu polyphenol chống oxy hóa mạnh mẽ, bảo vệ tế bào da khỏi gốc tự do và kích thích tái sinh tế bào mới."
+          }
         ],
         "benefits": [
           "Giảm rõ rệt tình trạng thâm nám, tàn nhang, đốm nâu và sạm màu da sau 4-8 tuần.",
@@ -2145,6 +2082,7 @@ export const brandsData = [
       {
         "id": "stemc-5",
         "name": "메디팜 스템씨 클렌징 워터",
+        "stock": "품절",
         "spec": "펌프 용기",
         "tag": "딥 클렌징 워터",
         "desc": "스템씨 라인의 보습 딥 클렌징 워터로, 메이크업과 노폐물을 지우면서 피부 수분을 지켜 줍니다.",
@@ -2204,6 +2142,7 @@ export const brandsData = [
       {
         "id": "stemc-6",
         "name": "메디팜 스템씨 리페어 로션",
+        "stock": "품절",
         "spec": "펌프 용기",
         "tag": "장벽 리페어 로션",
         "desc": "스템씨 라인 로션으로, 피부 회복과 피부 장벽 개선을 돕습니다.",
@@ -2222,6 +2161,7 @@ export const brandsData = [
       {
         "id": "stemc-2",
         "name": "메디팜 스템씨 리바이탈라이징 크림",
+        "stock": "품절",
         "spec": "50g",
         "tag": "줄기세포 리바이탈 크림",
         "desc": "식물 줄기세포 추출물, 8종 아미노산, 히알루론산, 아데노신, 하수오 추출물을 담은 스템씨 라인 크림.",
@@ -2331,8 +2271,14 @@ export const brandsData = [
         "tag": "기미 잡티 완화 기능성 미백 크림",
         "desc": "코직산 디팔미테이트(3%)와 나이아신아마이드 성분이 피부 미백에 도움을 주며, 피부에 생기를 더해 촉촉하고 환하게 가꿔주는 미백 전문 기능성 제품.",
         "ingredients": [
-          { "name": "코직산 디팔미테이트", "desc": "티로시나아제 효소를 억제하여 멜라닌 생성을 차단합니다." },
-          { "name": "나이아신아마이드", "desc": "피부 톤을 맑고 균일하게 가꾸어 줍니다." }
+          {
+            "name": "코직산 디팔미테이트",
+            "desc": "티로시나아제 효소를 억제하여 멜라닌 생성을 차단합니다."
+          },
+          {
+            "name": "나이아신아마이드",
+            "desc": "피부 톤을 맑고 균일하게 가꾸어 줍니다."
+          }
         ],
         "benefits": [
           "기미, 잡티, 색소 침착 집중 개선.",
@@ -2354,8 +2300,14 @@ export const brandsData = [
         "tag": "고농축 7% 집중 미백 크림 · 하이드로퀴논 대체",
         "desc": "고순도 알파 알부틴 7%와 나이아신아마이드 2% 복합 처방으로 멜라닌 생성을 강력 차단하고 칙칙한 피부 톤을 맑고 투명하게 가꾸어 주는 프리미엄 미백 크림.",
         "ingredients": [
-          { "name": "알파 알부틴 7%", "desc": "기존 베타 알부틴 대비 강력한 효능으로 멜라닌을 집중 케어합니다." },
-          { "name": "히알루론산", "desc": "충분한 수분을 공급하여 촉촉하고 탄력 있는 피부 유지." }
+          {
+            "name": "알파 알부틴 7%",
+            "desc": "기존 베타 알부틴 대비 강력한 효능으로 멜라닌을 집중 케어합니다."
+          },
+          {
+            "name": "히알루론산",
+            "desc": "충분한 수분을 공급하여 촉촉하고 탄력 있는 피부 유지."
+          }
         ],
         "benefits": [
           "여드름 자국, 칙칙한 피부 톤 집중 개선.",
@@ -2431,28 +2383,19 @@ export const brandsData = [
         "image": "/assets/images/catalog/smib/smib-3.jpg",
         "ebookPage": null,
         "tag": "Dầu gội giảm rụng tóc",
-        "desc": "Chăm sóc da đầu mỗi ngày, chứa 100 tỷ Postbiotic giúp làm sạch dịu nhẹ, giảm ngứa, phục hồi da đầu nhạy cảm và hỗ trợ giảm rụng tóc.",
+        "desc": "Công thức chứa 100 tỷ lợi khuẩn Postbiotic hỗ trợ củng cố hàng rào bảo vệ da đầu, làm sạch nhẹ nhàng mỗi ngày, hỗ trợ giảm gãy rụng tóc và nuôi dưỡng mái tóc khỏe mượt.",
         "video": null,
         "driveVideoId": null,
         "ingredients": [
           {
-            "name": "100 Tỷ Postbiotic",
-            "desc": "Tái thiết hệ vi sinh da đầu khỏe mạnh."
-          },
-          {
-            "name": "Salicylic Acid & Zinc Pyrithione",
-            "desc": "Làm sạch gàu ngứa và thông thoáng nang tóc."
-          },
-          {
-            "name": "Dexpanthenol",
-            "desc": "Dưỡng ẩm làm dịu da đầu kích ứng."
+            "name": "100 tỷ Postbiotic",
+            "desc": "Postbiotic 100 Billion"
           }
         ],
         "benefits": [
-          "Dầu gội giảm rụng tóc chuyên sâu hàng ngày, bảo vệ da đầu nhạy cảm.",
-          "Làm sạch sâu bã nhờn, sạch gàu ngứa ngay từ lần gội đầu tiên."
+          "Công thức chứa 100 tỷ lợi khuẩn Postbiotic hỗ trợ củng cố hàng rào bảo vệ da đầu, làm sạch nhẹ nhàng mỗi ngày, hỗ trợ giảm gãy rụng tóc và nuôi dưỡng mái tóc khỏe mượt."
         ],
-        "usage": "Tạo bọt và massage nhẹ nhàng da đầu 2-3 phút rồi xả sạch.",
+        "usage": "Bước 1: Làm ướt tóc và da đầu hoàn toàn với nước.\nBước 2: Lấy một lượng dầu gội vừa đủ ra tay, tạo bọt và massage nhẹ nhàng da đầu trong 2-3 phút.\nBước 3: Xả sạch lại với nước. Khuyên dùng hằng ngày kết hợp kem ủ SMIB Lacto Bio Silk Hair Treatment.",
         "driveVideoUrl": null,
         "gallery": [
           "/assets/images/catalog/smib/smib-3-g1.jpg"
@@ -2462,23 +2405,27 @@ export const brandsData = [
       {
         "id": "smib-8",
         "name": "SMIB LactoBio Silk Treatment (Hũ lớn)",
-        "spec": "Hũ 400g / 14.10 oz",
+        "spec": "Hũ/Tuýp 400g (Anti-Break 1 Minute)",
         "image": "/assets/images/catalog/smib/smib-8.jpg",
         "ebookPage": null,
         "tag": "Kem ủ tóc mềm mượt 1 phút",
-        "desc": "Anti-Break 1 Minute Silk Hair Treatment chứa 100 tỷ Postbiotic và chuỗi amino acid tơ tằm, phục hồi liên kết tóc chẻ ngọn trở nên suôn mượt như lụa chỉ sau 1 phút.",
+        "desc": "Kem ủ tóc chuyên sâu chứa 100 tỷ Postbiotic giúp cấp ẩm và làm mềm mượt sợi tóc như lụa, hỗ trợ giảm gãy rụng do khô xơ và cải thiện độ bóng khỏe cho mái tóc hư tổn.",
         "video": null,
         "driveVideoId": null,
         "ingredients": [
           {
-            "name": "100 Tỷ Postbiotic & Protein Tơ Tằm",
-            "desc": "Gắn kết liên kết tóc chẻ ngọn trở nên suôn mượt như lụa chỉ sau 1 phút."
+            "name": "100 tỷ Postbiotic",
+            "desc": "Postbiotic 100 Billion"
+          },
+          {
+            "name": "dưỡng chất phục hồi biểu bì tóc Anti-Break",
+            "desc": ""
           }
         ],
         "benefits": [
-          "Ủ tóc mềm mượt cấp tốc 1 phút, phục hồi tóc xơ rối chẻ ngọn sau uốn nhuộm tẩy."
+          "Kem ủ tóc chuyên sâu chứa 100 tỷ Postbiotic giúp cấp ẩm và làm mềm mượt sợi tóc như lụa, hỗ trợ giảm gãy rụng do khô xơ và cải thiện độ bóng khỏe cho mái tóc hư tổn."
         ],
-        "usage": "Sau khi gội sạch, thoa kem ủ từ thân đến ngọn tóc, chờ 1 phút rồi xả sạch với nước.",
+        "usage": "Bước 1: Sau khi gội đầu sạch, dùng khăn thấm bớt nước thừa trên tóc.\nBước 2: Lấy lượng kem ủ vừa đủ thoa đều lên phần thân và ngọn tóc, massage nhẹ nhàng khoảng 1-3 phút.\nBước 3: Xả sạch lại với nước ấm.",
         "driveVideoUrl": null,
         "gallery": [
           "/assets/images/catalog/smib/smib-8-g1.jpg"
@@ -2488,38 +2435,27 @@ export const brandsData = [
       {
         "id": "smib-1",
         "name": "SMIB Color Change Black Shampoo",
-        "spec": "Chai 200ml / 6.76 fl.oz",
+        "spec": "Chai tiêu chuẩn (Màu Đen tự nhiên)",
         "image": "/assets/images/catalog/smib/smib-1.jpg",
         "ebookPage": null,
         "tag": "Dầu gội nhuộm tóc đen",
-        "desc": "Chứa 100 tỷ Postbiotic, tạo màu đen tự nhiên tích lũy qua từng lần gội, lành tính dịu nhẹ, không xót rát da đầu, không gây khô xơ hư tổn tóc.",
+        "desc": "Dầu gội hỗ trợ phủ màu tóc đen tự nhiên tiện lợi ngay trong bước gội đầu hằng ngày, đồng thời chăm sóc và bảo vệ da đầu dịu nhẹ nhờ công nghệ Postbiotic Lacto Bio.",
         "video": null,
         "driveVideoId": null,
         "ingredients": [
           {
-            "name": "100 Tỷ Postbiotic lợi khuẩn lên men",
-            "desc": "Cân bằng hệ vi sinh da đầu, ức chế vi nấm Malassezia gây gàu ngứa và viêm chân tóc."
+            "name": "Phức hợp lợi khuẩn Postbiotic Lacto Bio",
+            "desc": ""
           },
           {
-            "name": "Hạt sắc tố thực vật màu Đen tự nhiên",
-            "desc": "Bám phủ bền chặt theo cơ chế tĩnh điện lên thân tóc bạc mà không làm hỏng biểu bì sợi tóc."
-          },
-          {
-            "name": "Zinc Pyrithione & Dexpanthenol",
-            "desc": "Kháng viêm làm sạch sâu nang tóc, nuôi dưỡng da đầu khỏe mạnh và kích thích mọc tóc."
-          },
-          {
-            "name": "Biotin & Niacinamide",
-            "desc": "Cung cấp protein sừng Keratin giúp sợi tóc dày khỏe, giảm gãy rụng tới 85%."
+            "name": "chiết xuất dưỡng tóc dịu nhẹ",
+            "desc": "Đối chiếu bảng INCI chi tiết trên bao bì lô hàng"
           }
         ],
         "benefits": [
-          "Dầu gội phủ bạc tích lũy tự nhiên chuẩn Hàn Quốc: Gội đến đâu tóc đen mượt đến đó mà không cần thuốc nhuộm hóa chất độc hại.",
-          "Hoàn toàn không chứa Amoniac, không PPD, không gây xót rát da đầu hay mùi hắc khó chịu.",
-          "Chứa 100 tỷ lợi khuẩn Postbiotic nuôi dưỡng nang tóc, giảm rụng tóc và phục hồi da đầu nhạy cảm.",
-          "Tóc đen bóng tự nhiên, mềm mại bồng bềnh và bền màu lâu dài."
+          "Dầu gội hỗ trợ phủ màu tóc đen tự nhiên tiện lợi ngay trong bước gội đầu hằng ngày, đồng thời chăm sóc và bảo vệ da đầu dịu nhẹ nhờ công nghệ Postbiotic Lacto Bio."
         ],
-        "usage": "Làm ướt tóc, lấy lượng dầu gội vừa đủ massage đều tạo bọt khắp tóc và da đầu. Giữ bọt 3-5 phút để hạt màu và lợi khuẩn thẩm thấu sâu, sau đó xả sạch với nước.",
+        "usage": "Bước 1: Đeo găng tay (nếu cần), làm ẩm tóc nhẹ hoặc dùng trực tiếp theo hướng dẫn trên bao bì.\nBước 2: Lấy lượng dầu gội vừa đủ thoa đều từ chân đến ngọn tóc, massage nhẹ nhàng để tạo bọt phủ đều.\nBước 3: Chờ khoảng 3-5 phút rồi xả sạch kỹ với nước cho đến khi nước trong.",
         "driveVideoUrl": null,
         "gallery": [
           "/assets/images/catalog/smib/smib-1-g1.jpg",
@@ -2530,33 +2466,27 @@ export const brandsData = [
       {
         "id": "smib-2",
         "name": "SMIB Color Change Dark Brown Shampoo",
-        "spec": "Chai 200ml / 6.76 fl.oz",
+        "spec": "Chai tiêu chuẩn (Màu Nâu Đậm)",
         "image": "/assets/images/catalog/smib/smib-2.jpg",
         "ebookPage": null,
         "tag": "Dầu gội nhuộm nâu đậm",
-        "desc": "Sắc Nâu Đậm sang trọng quý phái, phủ bạc tự nhiên và phục hồi sợi tóc bóng mượt từ gốc đến ngọn với 100 tỷ Postbiotic.",
+        "desc": "Dầu gội hỗ trợ phủ màu tóc nâu đậm tự nhiên, giúp mái tóc đều màu, bóng mượt mà không gây khô xơ nhờ nền công thức lợi khuẩn Postbiotic dịu nhẹ cho da đầu.",
         "video": null,
         "driveVideoId": null,
         "ingredients": [
           {
-            "name": "100 Tỷ Postbiotic",
-            "desc": "Hồi sinh màng da đầu, kháng nấm và bảo vệ chân tóc."
+            "name": "Phức hợp lợi khuẩn Postbiotic Lacto Bio",
+            "desc": ""
           },
           {
-            "name": "Sắc tố Nâu Đậm (Dark Brown) quý phái",
-            "desc": "Phủ bạc tự nhiên cho tông màu tóc trẻ trung thời thượng."
-          },
-          {
-            "name": "Biotin & Keratin thủy phân",
-            "desc": "Tái tạo liên kết sợi tóc hư tổn do uốn nhuộm."
+            "name": "chiết xuất dưỡng tóc dịu nhẹ",
+            "desc": "Đối chiếu bảng INCI chi tiết trên bao bì lô hàng"
           }
         ],
         "benefits": [
-          "Tông màu nâu đậm sang trọng, phủ bạc nhẹ nhàng sau 3-5 lần gội.",
-          "Không xót rát, không lem dính da đầu hay bồn rửa.",
-          "Dưỡng tóc suôn mượt, không làm khô xơ như thuốc nhuộm truyền thống."
+          "Dầu gội hỗ trợ phủ màu tóc nâu đậm tự nhiên, giúp mái tóc đều màu, bóng mượt mà không gây khô xơ nhờ nền công thức lợi khuẩn Postbiotic dịu nhẹ cho da đầu."
         ],
-        "usage": "Gội và ủ bọt từ 3-5 phút trên tóc trước khi xả sạch.",
+        "usage": "Bước 1: Đeo găng tay (nếu cần), làm ẩm tóc nhẹ hoặc dùng trực tiếp theo hướng dẫn trên bao bì.\nBước 2: Lấy lượng dầu gội vừa đủ thoa đều từ chân đến ngọn tóc, massage nhẹ nhàng để tạo bọt phủ đều.\nBước 3: Chờ khoảng 3-5 phút rồi xả sạch kỹ với nước cho đến khi nước trong.",
         "driveVideoUrl": null,
         "gallery": [
           "/assets/images/catalog/smib/smib-2-g1.jpg",
@@ -2567,24 +2497,35 @@ export const brandsData = [
       {
         "id": "smib-5",
         "name": "SMIB innaBi Shampoo",
-        "spec": "Chai 500ml",
+        "spec": "Chai tiêu chuẩn (Đối chiếu dung tích nhãn lô hàng)",
         "image": "/assets/images/catalog/smib/smib-5.jpg",
         "ebookPage": null,
         "tag": "Dầu gội giảm rụng chuyên sâu",
-        "desc": "Chứa bộ 4 hoạt chất vàng: Zinc Pyrithione, Dexpanthenol, Niacinamide và Biotin. Làm sạch sâu nang tóc, ngăn ngừa gãy rụng và nuôi tóc con mọc dày khỏe.",
+        "desc": "Làm sạch dịu nhẹ bụi bẩn và bã nhờn trên da đầu, hỗ trợ giảm gãy rụng tóc, giúp nang tóc chắc khỏe và nuôi dưỡng mái tóc mềm mượt mỗi ngày.",
         "video": null,
         "driveVideoId": null,
         "ingredients": [
           {
-            "name": "Bộ tứ vàng: Zinc Pyrithione, Dexpanthenol, Niacinamide, Biotin",
-            "desc": "Nuôi dưỡng nang tóc dày khỏe, ngăn ngừa rụng tóc triệt để."
+            "name": "Zinc Pyrithione",
+            "desc": ""
+          },
+          {
+            "name": "Dexpanthenol",
+            "desc": "Vitamin B5"
+          },
+          {
+            "name": "Niacinamide",
+            "desc": ""
+          },
+          {
+            "name": "Biotin",
+            "desc": "Thành phần nổi bật theo bảng giá BEVIBE; đối chiếu bảng INCI đầy đủ trên bao bì"
           }
         ],
         "benefits": [
-          "Giảm rụng tóc, kích thích tóc con mọc dày và bồng bềnh.",
-          "Độ pH cân bằng giúp tóc bóng mượt tự nhiên."
+          "Làm sạch dịu nhẹ bụi bẩn và bã nhờn trên da đầu, hỗ trợ giảm gãy rụng tóc, giúp nang tóc chắc khỏe và nuôi dưỡng mái tóc mềm mượt mỗi ngày."
         ],
-        "usage": "Dùng gội đầu hằng ngày.",
+        "usage": "Bước 1: Làm ướt toàn bộ tóc và da đầu với nước ấm.\nBước 2: Lấy lượng dầu gội vừa đủ ra lòng bàn tay, tạo bọt và massage nhẹ nhàng da đầu trong 2-3 phút.\nBước 3: Xả sạch lại với nước và kết hợp cùng kem xả SMIB Innabi Treatment.",
         "driveVideoUrl": null,
         "gallery": [
           "/assets/images/catalog/smib/smib-5-g1.jpg"
@@ -2594,33 +2535,31 @@ export const brandsData = [
       {
         "id": "smib-6",
         "name": "SMIB innaBi Treatment",
-        "spec": "Chai 500ml",
+        "spec": "Chai/Tuýp tiêu chuẩn (Đối chiếu dung tích nhãn lô hàng)",
         "image": "/assets/images/catalog/smib/smib-6.jpg",
         "ebookPage": null,
         "tag": "Kem xả tóc mềm mượt",
-        "desc": "Chứa Salicylic Acid, Zinc Pyrithione và Dexpanthenol giúp nuôi dưỡng sợi tóc hư tổn trở nên mềm mại bồng bềnh mà không gây bết dính nang tóc.",
+        "desc": "Cung cấp dưỡng chất giúp làm mềm mượt sợi tóc tức thì, hỗ trợ làm sạch tế bào chết nhẹ nhàng trên da đầu, giảm tình trạng khô xơ rối và giúp tóc bồng bềnh chắc khỏe.",
         "video": null,
         "driveVideoId": null,
         "ingredients": [
           {
-            "name": "100 Tỷ Postbiotic lợi khuẩn",
-            "desc": "Cân bằng vi sinh da đầu, củng cố hàng rào bảo vệ màng da đầu."
+            "name": "Zinc Pyrithione",
+            "desc": ""
           },
           {
-            "name": "Phức hợp Protein & Amino Acid tơ tằm",
-            "desc": "Tái tạo biểu bì sợi tóc, phục hồi độ đàn hồi bồng bềnh tự nhiên."
+            "name": "Salicylic Acid",
+            "desc": ""
           },
           {
-            "name": "Zinc Pyrithione & Dexpanthenol",
-            "desc": "Kháng viêm làm sạch nang tóc, kích thích mọc tóc và nuôi nang tóc dày khỏe."
+            "name": "Dexpanthenol",
+            "desc": "Vitamin B5) (Thành phần nổi bật theo bảng giá BEVIBE; đối chiếu bảng INCI đầy đủ trên bao bì"
           }
         ],
         "benefits": [
-          "Công nghệ độc quyền 100 Tỷ Postbiotic chuẩn salon tóc cao cấp Hàn Quốc.",
-          "Làm sạch sâu bã nhờn, gàu ngứa, giảm rụng tóc và nuôi dưỡng sợi tóc chắc khỏe.",
-          "Kiểm nghiệm da liễu an toàn, không kích ứng cho da đầu nhạy cảm."
+          "Cung cấp dưỡng chất giúp làm mềm mượt sợi tóc tức thì, hỗ trợ làm sạch tế bào chết nhẹ nhàng trên da đầu, giảm tình trạng khô xơ rối và giúp tóc bồng bềnh chắc khỏe."
         ],
-        "usage": "Lấy một lượng vừa đủ massage đều khắp da đầu và thân tóc, để 2-3 phút rồi xả sạch với nước.",
+        "usage": "Bước 1: Sau khi gội sạch với dầu gội SMIB Innabi Shampoo, vắt bớt nước trên tóc.\nBước 2: Thoa đều lượng kem xả vừa đủ từ thân đến ngọn tóc (có thể massage nhẹ vùng da đầu theo hướng dẫn trên nhãn).\nBước 3: Ủ trong 2-3 phút rồi xả sạch hoàn toàn với nước.",
         "driveVideoUrl": null,
         "gallery": [
           "/assets/images/catalog/smib/smib-6-g1.jpg"
@@ -2630,27 +2569,31 @@ export const brandsData = [
       {
         "id": "smib-7",
         "name": "SMIB innaBi Scalp Essence",
-        "spec": "Chai xịt 115ml",
+        "spec": "Chai 115ml (Đầu xịt định hướng)",
         "image": "/assets/images/catalog/smib/smib-7.jpg",
         "ebookPage": null,
         "tag": "Tinh chất da đầu sảng khoái",
-        "desc": "Xịt dưỡng trực tiếp vào chân tóc mang lại cảm giác sảng khoái mát lạnh tức thì nhờ L-Menthol, kết hợp Dexpanthenol và Salicylic Acid kích hoạt nang tóc phát triển.",
+        "desc": "Tinh chất dưỡng chuyên biệt giúp làm dịu và mang lại cảm giác sảng khoái tức thì cho da đầu, hỗ trợ làm thông thoáng chân tóc và giảm tình trạng gãy rụng tóc.",
         "video": null,
         "driveVideoId": null,
         "ingredients": [
           {
-            "name": "L-Menthol tự nhiên",
-            "desc": "Làm mát sảng khoái da đầu tức thì."
+            "name": "L-Menthol",
+            "desc": ""
           },
           {
-            "name": "Dexpanthenol & Salicylic Acid",
-            "desc": "Kích hoạt sự phát triển của nang tóc mới."
+            "name": "Dexpanthenol",
+            "desc": "Vitamin B5"
+          },
+          {
+            "name": "Salicylic Acid",
+            "desc": ""
           }
         ],
         "benefits": [
-          "Xịt trực tiếp vào chân tóc mang lại cảm giác mát lạnh tức thì, giảm ngứa và kích thích tóc mọc nhanh dày."
+          "Tinh chất dưỡng chuyên biệt giúp làm dịu và mang lại cảm giác sảng khoái tức thì cho da đầu, hỗ trợ làm thông thoáng chân tóc và giảm tình trạng gãy rụng tóc."
         ],
-        "usage": "Xịt trực tiếp vào chân tóc khi khô hoặc sau khi gội đầu, dùng ngón tay massage nhẹ 1 phút.",
+        "usage": "Bước 1: Lắc đều chai trước khi sử dụng (dùng trên da đầu sạch, khô hoặc ẩm nhẹ).\nBước 2: Đặt đầu xịt định hướng sát chân tóc, xịt đều lên các vùng da đầu cần chăm sóc.\nBước 3: Dùng đầu ngón tay massage nhẹ nhàng 1-2 phút để tinh chất thẩm thấu, không cần xả lại với nước.",
         "driveVideoUrl": null,
         "gallery": [
           "/assets/images/catalog/smib/smib-7-g1.jpg"
@@ -3062,28 +3005,39 @@ export const tpcnData = [
       {
         "id": "hoat-luc-truong-tho",
         "name": "Hoạt Lực Trường Thọ Cung Thần Hoàn (활력장수공진환)",
-        "spec": "3,75g × 50 viên / hộp",
+        "spec": "Hộp 50 viên hoàn (50환)",
         "image": "/assets/images/catalog/healing-farm/hoat-luc-truong-tho.jpg",
         "tag": "Viên hoàn bổ khí huyết, tăng cường sinh lực",
         "category": "tpcn-suc-khoe",
         "price": 3500000,
-        "desc": "Thực phẩm chức năng dạng viên hoàn, thành phần chính từ hồng sâm, bạch thược, táo đỏ, ngũ vị tử… Hỗ trợ tăng cường sinh lực, bổ khí huyết và cải thiện sức đề kháng.",
+        "desc": "Hỗ trợ bồi bổ cơ thể, tăng cường sinh lực và sức bền, hỗ trợ phục hồi thể trạng cho người suy nhược, người cao tuổi hoặc người làm việc cường độ cao.",
         "ingredients": [
-          { "name": "Bạch thược (Paeoniflorin)", "desc": "Hỗ trợ điều hòa khí huyết, giảm mệt mỏi." },
-          { "name": "Trần bì (Hesperidin)", "desc": "Chống oxy hóa, hỗ trợ tuần hoàn máu." },
-          { "name": "Táo đỏ (Carbohydrate · Chất xơ)", "desc": "Cung cấp năng lượng, hỗ trợ tiêu hóa." },
-          { "name": "Hồng sâm (Ginsenoside)", "desc": "Tăng cường miễn dịch, bổ khí, chống mệt mỏi." },
-          { "name": "Mật ong từ ong nuôi bằng đường (Glucose · Fructose)", "desc": "Cung cấp năng lượng tự nhiên." },
-          { "name": "Ngũ vị tử (Lignan)", "desc": "Chống oxy hóa, bảo vệ tế bào gan." },
-          { "name": "Quế (Cinnamaldehyde)", "desc": "Hỗ trợ tuần hoàn, kháng khuẩn tự nhiên." }
+          {
+            "name": "Nhân sâm / Hồng sâm Hàn Quốc",
+            "desc": ""
+          },
+          {
+            "name": "Lộc nhung",
+            "desc": ""
+          },
+          {
+            "name": "Đương quy",
+            "desc": ""
+          },
+          {
+            "name": "Sơn thù du",
+            "desc": ""
+          },
+          {
+            "name": "Trầm hương và thảo dược quý truyền thống",
+            "desc": "Đối chiếu bảng thành phần chi tiết trên tem phụ"
+          }
         ],
         "benefits": [
-          "Hỗ trợ tăng cường sinh lực, giảm mệt mỏi.",
-          "Bổ khí huyết, cải thiện sức đề kháng.",
-          "Hàm lượng kẽm gluconat hỗ trợ miễn dịch.",
-          "Sản xuất tại Hàn Quốc, đạt chuẩn GMP."
+          "Hỗ trợ bồi bổ cơ thể, tăng cường sinh lực và sức bền, hỗ trợ phục hồi thể trạng cho người suy nhược, người cao tuổi hoặc người làm việc cường độ cao.",
+          "(Thực phẩm này không phải là thuốc và không có tác dụng thay thế thuốc chữa bệnh)."
         ],
-        "usage": "Dùng 2 viên/ngày. Nuốt trực tiếp hoặc nhai. Bảo quản nơi khô ráo, thoáng mát.",
+        "usage": "Bước 1: Nhai trực tiếp 1 viên hoàn/lần và uống kèm một cốc nước ấm.\nBước 2: Dùng 1 lần/ngày vào buổi sáng hoặc trưa sau bữa ăn.",
         "gallery": [],
         "video": null,
         "driveVideoId": null,
@@ -3092,24 +3046,23 @@ export const tpcnData = [
       {
         "id": "d-tox-slim",
         "name": "D-Tox Slim",
-        "spec": "80ml × 30 gói / hộp",
+        "spec": "Hộp 30 gói (30포)",
         "image": "/assets/images/catalog/healing-farm/d-tox-slim.jpg",
         "tag": "Hỗ trợ tiêu hóa & kiểm soát cân nặng",
         "category": "tpcn-tieu-hoa",
         "price": 2800000,
-        "desc": "Thực phẩm chức năng dạng lỏng, chứa Polydextrose, Kẽm và Fructooligosaccharide (FOS). Hỗ trợ tiêu hóa, phát triển lợi khuẩn đường ruột và hỗ trợ kiểm soát cân nặng.",
+        "desc": "Hỗ trợ thanh lọc cơ thể, hỗ trợ tăng cường chuyển hóa chất béo, hạn chế hấp thu năng lượng dư thừa và hỗ trợ kiểm soát vóc dáng, cân nặng lành mạnh.",
         "ingredients": [
-          { "name": "Polydextrose", "desc": "Có thể giúp đi tiêu dễ dàng hơn." },
-          { "name": "Kẽm", "desc": "Cần thiết cho chức năng miễn dịch và quá trình phân chia tế bào bình thường." },
-          { "name": "Fructooligosaccharide (FOS)", "desc": "Có thể hỗ trợ phát triển lợi khuẩn đường ruột và giúp đi tiêu dễ dàng hơn." }
+          {
+            "name": "Chiết xuất thảo mộc tự nhiên hỗ trợ thanh lọc cơ thể và chuyển hóa năng lượng",
+            "desc": "Đối chiếu bảng thành phần & hàm lượng chi tiết trên tem phụ nhập khẩu"
+          }
         ],
         "benefits": [
-          "Hỗ trợ tiêu hóa, giảm táo bón.",
-          "Nuôi dưỡng lợi khuẩn đường ruột.",
-          "Hỗ trợ chức năng miễn dịch.",
-          "Dạng lỏng tiện lợi, dễ uống."
+          "Hỗ trợ thanh lọc cơ thể, hỗ trợ tăng cường chuyển hóa chất béo, hạn chế hấp thu năng lượng dư thừa và hỗ trợ kiểm soát vóc dáng, cân nặng lành mạnh.",
+          "(Thực phẩm này không phải là thuốc và không có tác dụng thay thế thuốc chữa bệnh)."
         ],
-        "usage": "Uống 1 gói/ngày. Có thể uống trực tiếp hoặc pha với nước. Bảo quản nơi khô ráo, thoáng mát.",
+        "usage": "Bước 1: Dùng 1 gói/lần, ngày 1-2 lần trước hoặc sau bữa ăn theo hướng dẫn trên bao bì.\nBước 2: Uống đủ 1,5 - 2 lít nước mỗi ngày và kết hợp chế độ dinh dưỡng cân đối.",
         "gallery": [],
         "video": null,
         "driveVideoId": null,
@@ -3118,23 +3071,23 @@ export const tpcnData = [
       {
         "id": "hong-sam-6-nam-tuoi",
         "name": "Tinh chất hồng sâm Hàn Quốc 6 năm tuổi Premium, dạng thanh",
-        "spec": "10g × 30 gói / hộp",
+        "spec": "Hộp 30 gói stick (30포)",
         "image": "/assets/images/catalog/healing-farm/hong-sam-6-nam-tuoi.jpg",
         "tag": "Cao hồng sâm 6 năm tuổi dạng gói cao cấp",
         "category": "tpcn-hong-sam",
         "price": 1200000,
-        "desc": "Cao hồng sâm Hàn Quốc 6 năm tuổi premium dạng thanh gói tiện lợi. Tổng ginsenoside Rg1, Rb1 và Rg3: 10mg/gói. Hỗ trợ tăng cường miễn dịch, cải thiện trí nhớ và chống oxy hóa.",
+        "desc": "Hỗ trợ bồi bổ nguyên khí, tăng cường sức đề kháng, hỗ trợ giảm mệt mỏi căng thẳng, giúp tỉnh táo tinh thần và nâng cao thể trạng.",
         "ingredients": [
-          { "name": "Cao hồng sâm Hàn Quốc 6 năm tuổi", "desc": "Nguồn ginsenoside phong phú, hỗ trợ toàn diện sức khỏe." },
-          { "name": "Ginsenoside Rg1, Rb1 & Rg3 (10mg/gói)", "desc": "Các hoạt chất chính của hồng sâm, tăng cường miễn dịch và chống mệt mỏi." }
+          {
+            "name": "Chiết xuất Hồng sâm Hàn Quốc 6 năm tuổi",
+            "desc": "Ginsenoside Rg1, Rb1, Rg3) kết hợp thảo dược truyền thống (Đối chiếu tỷ lệ & hàm lượng chi tiết trên tem phụ"
+          }
         ],
         "benefits": [
-          "Hỗ trợ tăng cường miễn dịch và giảm mệt mỏi.",
-          "Hỗ trợ lưu thông máu nhờ ức chế kết tập tiểu cầu.",
-          "Hỗ trợ cải thiện trí nhớ và chống oxy hóa.",
-          "Đạt chứng nhận GMP, nguồn gốc Hàn Quốc."
+          "Hỗ trợ bồi bổ nguyên khí, tăng cường sức đề kháng, hỗ trợ giảm mệt mỏi căng thẳng, giúp tỉnh táo tinh thần và nâng cao thể trạng.",
+          "(Thực phẩm này không phải là thuốc và không có tác dụng thay thế thuốc chữa bệnh)."
         ],
-        "usage": "Dùng 1 gói/ngày. Có thể dùng trực tiếp hoặc pha loãng với nước ấm. Bảo quản nơi khô ráo, thoáng mát.",
+        "usage": "Bước 1: Xé gói stick và uống trực tiếp 1 gói/lần, ngày 1-2 lần.\nBước 2: Nên dùng vào buổi sáng hoặc buổi trưa sau bữa ăn, hạn chế dùng vào buổi tối muộn.",
         "gallery": [],
         "video": null,
         "driveVideoId": null,
@@ -3143,24 +3096,27 @@ export const tpcnData = [
       {
         "id": "khop-chac-khoe",
         "name": "Khớp Chắc Khỏe (Strong Joint)",
-        "spec": "70ml × 30 gói / hộp",
+        "spec": "Hộp 30 gói (30포)",
         "image": "/assets/images/catalog/healing-farm/khop-chac-khoe.jpg",
         "tag": "Hỗ trợ sức khỏe khớp và sụn",
         "category": "tpcn-xuong-khop",
         "price": 3000000,
-        "desc": "Thực phẩm chức năng dạng lỏng hỗ trợ sức khoẻ khớp và sụn. Thành phần gồm MSM 1.500mg, N-acetylglucosamine (NAG) 1.000mg và Canxi 270mg trong mỗi 140ml.",
+        "desc": "Hỗ trợ bổ sung dưỡng chất cho sụn khớp, hỗ trợ tăng tiết dịch khớp, giúp khớp vận động linh hoạt và hỗ trợ giảm nguy cơ khô khớp, thoái hóa khớp.",
         "ingredients": [
-          { "name": "MSM · 1.500 mg", "desc": "Có thể hỗ trợ sức khỏe khớp và sụn." },
-          { "name": "N-acetylglucosamine (NAG) · 1.000 mg", "desc": "Có thể hỗ trợ sức khỏe khớp và sụn." },
-          { "name": "Canxi · 270 mg", "desc": "Cần thiết cho sự hình thành xương và răng." }
+          {
+            "name": "MSM",
+            "desc": ""
+          },
+          {
+            "name": "Glucosamine / N-Acetylglucosamine và chiết xuất thảo dược hỗ trợ sụn khớp Hàn Quốc",
+            "desc": "Đối chiếu bảng thành phần & hàm lượng chi tiết trên tem phụ nhập khẩu"
+          }
         ],
         "benefits": [
-          "Hỗ trợ sức khỏe khớp và sụn.",
-          "Cung cấp Canxi giúp xương chắc khỏe.",
-          "Dạng lỏng hấp thu nhanh.",
-          "Sản phẩm Healing Farm, chuẩn GMP Hàn Quốc."
+          "Hỗ trợ bổ sung dưỡng chất cho sụn khớp, hỗ trợ tăng tiết dịch khớp, giúp khớp vận động linh hoạt và hỗ trợ giảm nguy cơ khô khớp, thoái hóa khớp.",
+          "(Thực phẩm này không phải là thuốc và không có tác dụng thay thế thuốc chữa bệnh)."
         ],
-        "usage": "Uống 1 gói/lần, 1 lần/ngày. Lắc đều trước khi uống. Bảo quản nơi khô ráo, thoáng mát.",
+        "usage": "Bước 1: Dùng trực tiếp 1 gói/lần, ngày 1-2 lần sau bữa ăn (hoặc theo đúng liều lượng trên tem phụ).\nBước 2: Uống kèm nước lọc và duy trì đều đặn kết hợp vận động nhẹ nhàng.",
         "gallery": [],
         "video": null,
         "driveVideoId": null,

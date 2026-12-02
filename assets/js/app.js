@@ -3,8 +3,9 @@
  * Korean Aesthetic & B2B Cosmetic Partnership Platform
  */
 import { i18nData, brandsData, servicesDetailsData, tpcnData } from './translations.js';
+import { PRODUCT_SLUGS, getProductSlug, getProductId } from './slugs.js';
 import { blogPosts, blogCategories, popularSlugs, trendCategoryIds } from './blog.js';
-import { productPrices, SOLD_OUT_CATEGORIES, formatVnd, BEST_SELLER_IDS, BEST_SELLER_IMAGES, BEST_SELLER_HOVER, BEST_SELLER_TABS, HOME_EXPLORE_LINES, HOME_OFFICIAL_BRAND } from './prices.js';
+import { productPrices, SOLD_OUT_CATEGORIES, SOLD_OUT_PRODUCT_IDS, formatVnd, BEST_SELLER_IDS, BEST_SELLER_IMAGES, BEST_SELLER_HOVER, BEST_SELLER_TABS, HOME_EXPLORE_LINES, HOME_OFFICIAL_BRAND } from './prices.js';
 import { CONCERN_DEFS, CONCERN_TAGS, initShop } from './shop.js';
 import { initAccount } from './account.js';
 import { buildSearchEntry, searchIndex } from './search.js';
@@ -170,9 +171,11 @@ document.addEventListener('DOMContentLoaded', () => {
     return currentLang === 'vi' ? def.vi : def.ko;
   }
 
-  // Categories marked sold out in prices.js (SOLD_OUT_CATEGORIES) stay "Hết hàng", whatever the price list says
+  // Categories or specific products marked sold out in prices.js stay "Hết hàng", whatever the price list says
   function keepSoldOut(e) {
-    if (SOLD_OUT_CATEGORIES.includes(e.category)) e.stock = 'Hết hàng';
+    if (SOLD_OUT_CATEGORIES.includes(e.category) || (SOLD_OUT_PRODUCT_IDS && SOLD_OUT_PRODUCT_IDS.includes(e.id))) {
+      e.stock = 'Hết hàng';
+    }
   }
 
   // Bilingual index: one entry per product id, built once.
@@ -183,6 +186,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const line = (brand.lines || []).find((l) => l.id === pVi.line) || {};
     const e = {
       id: pVi.id,
+      slug: pVi.slug || getProductSlug(pVi.id),
       // 'tpcn' = Thực phẩm chức năng (own page #/thuc-pham-chuc-nang), otherwise cosmetics (#/san-pham)
       kind: TPCN_CATEGORY_DEFS.some((c) => c.id === category) ? 'tpcn' : 'cosmetics',
       brandId: brand.id,
@@ -193,6 +197,7 @@ document.addEventListener('DOMContentLoaded', () => {
       ko: pKo,
       price: productPrices[pVi.id] ? productPrices[pVi.id].price : null,
       priceUnit: productPrices[pVi.id] ? productPrices[pVi.id].unit : '',
+      stock: (productPrices[pVi.id] && productPrices[pVi.id].stock) || pVi.stock || '',
       image: pVi.image || pKo.image || brand.coverImage || '/assets/images/hero.jpg',
       hasVideo: !!(pVi.video || pKo.video),
       strong: normalizeText([pVi.name, pKo.name, brand.name, line.nameVi, line.nameKo].join(' ')),
@@ -231,7 +236,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function localized(entry) {
     const p = currentLang === 'vi' ? entry.vi : entry.ko;
     // Quy cách theo bảng giá (nếu có) để giá và dung tích luôn khớp nhau
-    return { ...entry, name: p.name, tag: p.tag, spec: entry.priceUnit || p.spec };
+    return { ...entry, slug: entry.slug || getProductSlug(entry.id), name: p.name, tag: p.tag, spec: entry.priceUnit || p.spec };
   }
 
   // Search index (search.js): product names, type line, concerns and descriptions in both languages
@@ -487,7 +492,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const allUniqueImages = [p.image, ...(raw.gallery || [])].filter((v, i, a) => v && a.indexOf(v) === i);
     const galleryCount = allUniqueImages.length;
     return `
-      <article class="pcard ${soldOut ? 'is-soldout' : ''}" data-action="product-modal" data-product-id="${p.id}" tabindex="0">
+      <article class="pcard ${soldOut ? 'is-soldout' : ''}" data-action="product-modal" data-product-id="${p.id}" data-product-slug="${p.slug || getProductSlug(p.id)}" tabindex="0">
         <div class="pcard-media">
           <img src="${p.image}" alt="${escapeHtml(p.name)}" loading="lazy">
           <span class="pcard-badge-brand">${p.brandName}</span>
@@ -559,7 +564,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const img = BEST_SELLER_IMAGES[p.id] || p.image;
     const hover = BEST_SELLER_HOVER[p.id];
     return `
-      <article class="bs-card ${isSoldOut(entry) ? 'is-soldout' : ''}" data-action="product-modal" data-product-id="${p.id}" tabindex="0">
+      <article class="bs-card ${isSoldOut(entry) ? 'is-soldout' : ''}" data-action="product-modal" data-product-id="${p.id}" data-product-slug="${p.slug || getProductSlug(p.id)}" tabindex="0">
         <div class="bs-card-media ${hover ? 'has-hover' : ''}">
           <img class="bs-img-main" src="${img}" alt="${escapeHtml(p.name)}" loading="lazy">
           ${hover ? `<img class="bs-img-hover" src="${hover}" alt="" loading="lazy">` : ''}
@@ -620,7 +625,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (top) {
       const list = productIndex.filter((e) => e.brandId === HOME_OFFICIAL_BRAND).map(localized);
       top.innerHTML = loopFill(list).map((p) => `
-        <article class="tcard" data-action="product-modal" data-product-id="${p.id}" tabindex="0">
+        <article class="tcard" data-action="product-modal" data-product-id="${p.id}" data-product-slug="${p.slug || getProductSlug(p.id)}" tabindex="0">
           <div class="tcard-media"><img src="${p.image}" alt="${escapeHtml(p.name)}" loading="lazy"></div>
           <h3 class="tcard-name">${p.name}</h3>
         </article>`).join('');
@@ -833,7 +838,7 @@ document.addEventListener('DOMContentLoaded', () => {
         ${results.slice(0, 5).map((e) => {
       const p = localized(e);
       return `
-            <button type="button" class="search-result" data-action="product-modal" data-product-id="${p.id}">
+            <button type="button" class="search-result" data-action="product-modal" data-product-id="${p.id}" data-product-slug="${p.slug || getProductSlug(p.id)}">
               <img src="${p.image}" alt="" loading="lazy">
               <span><strong>${p.name}</strong><small>${[p.brandName, p.spec, p.price ? formatVnd(p.price) : ''].filter(Boolean).join(" · ")}</small></span>
             </button>
@@ -1600,7 +1605,11 @@ document.addEventListener('DOMContentLoaded', () => {
         break;
       case 'product-modal':
         if (e.target.closest('[data-action="product-quote"]') || e.target.closest('[data-action="product-quick"]') || e.target.closest('[data-shop]')) return;
-        navigate(`san-pham/${el.getAttribute('data-product-id')}`);
+        {
+          const pid = el.getAttribute('data-product-id');
+          const pslug = el.getAttribute('data-product-slug') || getProductSlug(pid);
+          navigate(`san-pham/${pslug}`);
+        }
         break;
       case 'product-quick':
         e.stopPropagation();
@@ -2777,20 +2786,56 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function parseRoute() {
     const hash = window.location.hash;
-    if (!hash || hash === '#' || hash === '#/') return { page: 'home', params: {} };
-    if (!hash.startsWith('#/')) return null; // plain in-page anchor
-    const [path, query = ''] = hash.slice(2).split('?');
+    let path = '';
+    let query = '';
+    if (hash && hash.startsWith('#/')) {
+      [path, query = ''] = hash.slice(2).split('?');
+    } else if (!hash || hash === '#' || hash === '#/') {
+      const pathname = window.location.pathname.replace(/^\/+/, '').replace(/\/+$/, '');
+      if (pathname && pathname !== 'index.html' && pathname !== 'index.php') {
+        path = pathname;
+        query = window.location.search.slice(1);
+      } else {
+        return { page: 'home', params: {} };
+      }
+    } else {
+      return null; // plain in-page anchor
+    }
+
     const parts = path.split('/').filter(Boolean);
     const params = Object.fromEntries(new URLSearchParams(query));
     if (parts[0] === 'blog' && parts[1] && blogPosts.some((p) => p.slug === parts[1])) {
       return { page: 'post', slug: parts[1], params };
     }
-    if (parts[0] === 'san-pham' && parts[1] && productIndex.some((e) => e.id === parts[1])) {
-      return { page: 'product', productId: parts[1], params };
+    if (parts[0] === 'san-pham' && parts[1]) {
+      const matched = productIndex.find((e) => e.slug === parts[1] || e.id === parts[1]);
+      if (matched) {
+        // Tự động chuyển hướng URL 301 trên client nếu truy cập bằng mã cũ
+        if (parts[1] === matched.id && matched.slug && matched.slug !== matched.id) {
+          const newPath = `#/san-pham/${matched.slug}${query ? `?${query}` : ''}`;
+          if (window.history && window.history.replaceState) {
+            window.history.replaceState(null, '', newPath);
+          } else {
+            window.location.hash = newPath;
+          }
+        }
+        return { page: 'product', productId: matched.id, productSlug: matched.slug, params };
+      }
     }
     if (parts[0] === 'thuc-pham-chuc-nang') {
-      // Old links #/thuc-pham-chuc-nang/<product id> open the product page
-      if (parts[1] && productIndex.some((e) => e.id === parts[1])) return { page: 'product', productId: parts[1], params };
+      // Old links #/thuc-pham-chuc-nang/<product id> open the product page with new slug
+      if (parts[1]) {
+        const matched = productIndex.find((e) => e.slug === parts[1] || e.id === parts[1]);
+        if (matched) {
+          const newPath = `#/san-pham/${matched.slug || matched.id}${query ? `?${query}` : ''}`;
+          if (window.history && window.history.replaceState) {
+            window.history.replaceState(null, '', newPath);
+          } else {
+            window.location.hash = newPath;
+          }
+          return { page: 'product', productId: matched.id, productSlug: matched.slug, params };
+        }
+      }
       return { page: 'thuc-pham-chuc-nang', params };
     }
     if (parts[0] === 'thuong-hieu' && parts[1] && brandsData.some((b) => b.id === parts[1])) {
@@ -2979,6 +3024,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   window.addEventListener('hashchange', () => renderRoute());
+  window.addEventListener('popstate', () => renderRoute());
 
   // Clicking the link of the page you are already on still resets it to the top
   document.addEventListener('click', (e) => {

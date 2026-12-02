@@ -23,58 +23,8 @@ const esc = (str) => String(str == null ? '' : str).replace(/[&<>"']/g, (c) => (
 const STORAGE_KEY_COUNSELOR = 'bevibe_counselor_session_v1';
 const STORAGE_KEY_ORDERS = 'bevibe_counselor_orders_v1';
 
-// Danh sách Counselor mặc định do beVIBE cấp mã
-export const REGISTERED_COUNSELORS = [
-  {
-    code: 'BV0001',
-    name: 'Nguyễn Thu Hà',
-    phone: '0912 345 678',
-    level: 'Kim Cương ⭐⭐⭐',
-    region: 'Hà Nội',
-    joinDate: '15/01/2026',
-    discountRate: 0.55, // 55%
-    bonusRate: 0.05,    // 5% trích thưởng
-    targetReward: 50000000,
-    targetRewardName: 'Chuyến du lịch Hàn Quốc 5N4Đ + Thưởng 10.000.000 đ'
-  },
-  {
-    code: 'BV0002',
-    name: 'Trần Minh Tâm',
-    phone: '0987 654 321',
-    level: 'Vàng ⭐⭐',
-    region: 'TP. Hồ Chí Minh',
-    joinDate: '20/02/2026',
-    discountRate: 0.55,
-    bonusRate: 0.05,
-    targetReward: 30000000,
-    targetRewardName: '01 Chỉ vàng 9999 PNJ + Bộ quà tặng beVIBE VIP'
-  },
-  {
-    code: 'BV0003',
-    name: 'Lê Hoàng Yến',
-    phone: '0903 112 233',
-    level: 'Bạc ⭐',
-    region: 'Đà Nẵng',
-    joinDate: '10/03/2026',
-    discountRate: 0.55,
-    bonusRate: 0.05,
-    targetReward: 15000000,
-    targetRewardName: 'Phần thưởng tiền mặt 15.000.000 đ'
-  },
-  {
-    code: 'BV0004',
-    name: 'Thắm Nguyễn',
-    phone: '0364 187 238',
-    email: 'tahm16420005@gmail.com',
-    level: 'Tập sự ⭐',
-    region: 'Hà Nội',
-    joinDate: '20/11/2026',
-    discountRate: 0.55,
-    bonusRate: 0.05,
-    targetReward: 20000000,
-    targetRewardName: 'Phần thưởng tiền mặt / Hiện vật cuối năm'
-  }
-];
+// Danh sách Counselor do Admin cấp trên Supabase (không dùng danh sách test cứng)
+export const REGISTERED_COUNSELORS = [];
 
 // Chuẩn hóa mã Counselor: BV 0001, bv0001, BV-0001 -> BV0001
 export function normalizeCounselorCode(input) {
@@ -82,11 +32,15 @@ export function normalizeCounselorCode(input) {
   return String(input).trim().toUpperCase().replace(/[\s\-_]/g, '');
 }
 
-// Lấy thông tin Counselor hiện tại đang đăng nhập
+// Lấy thông tin Counselor hiện tại đang đăng nhập (chỉ chấp nhận tài khoản đã được Admin cấp quyền)
 export function getCurrentCounselor() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY_COUNSELOR);
-    return raw ? JSON.parse(raw) : null;
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (!parsed || !parsed.code || parsed.active === false) return null;
+    if (parsed.grantedByAdmin !== true && parsed.granted_by_admin !== true) return null;
+    return parsed;
   } catch (e) {
     return null;
   }
@@ -346,7 +300,18 @@ export function renderCounselorDashboard() {
               <span class="csl-pill-code">${esc(counselor.code)}</span>
               <span class="csl-pill-level">Hạng ${esc(lvl.level.name)} (tạm tính)</span>
             </div>
-            <p class="csl-meta-sub">Điện thoại: <strong>${esc(counselor.phone)}</strong>${counselor.email ? ` · Email: <strong>${esc(counselor.email)}</strong>` : ''} · Tham gia: <strong>${esc(counselor.joinDate)}</strong></p>
+            <p class="csl-meta-sub">Điện thoại: <strong>${esc(counselor.phone)}</strong>${counselor.email ? ` · Email: <strong>${esc(counselor.email)}</strong>` : ''} · Tham gia: <strong>${esc(counselor.joinDate || 'Mới')}</strong></p>
+            ${(() => {
+              const cpn = counselor.couponCode || counselor.coupon_code || `BV40-${String(counselor.code || '').replace(/[^A-Za-z0-9]/g, '')}`;
+              const cpct = Number(counselor.couponDiscountPct || counselor.coupon_discount_pct) || 40;
+              return `
+                <div style="margin-top:10px;display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap;background:#fffbeb;border:1.5px solid #f59e0b;border-radius:8px;padding:7px 12px;">
+                  <span style="font-size:0.84rem;color:#92400e;">🎟️ Mã giảm giá <strong>-${cpct}%</strong> riêng của bạn:</span>
+                  <strong style="background:#fef08a;color:#854d0e;padding:2px 9px;border-radius:5px;letter-spacing:0.6px;font-size:0.95rem;">${esc(cpn)}</strong>
+                  <button type="button" class="csl-btn-outline" data-csl="copy-coupon" data-coupon="${esc(cpn)}" style="padding:4px 10px;font-size:0.78rem;">Sao chép mã</button>
+                  <button type="button" class="csl-btn-outline" data-csl="use-coupon" style="padding:4px 10px;font-size:0.78rem;background:#1F1F1F;color:#fff;border-color:#1F1F1F;">Đặt đơn ngay →</button>
+                </div>`;
+            })()}
           </div>
         </div>
         <div class="csl-top-actions">
@@ -526,6 +491,17 @@ function bindDashboard(container, counselor, products) {
   const rerender = () => renderCounselorDashboard();
   const store = () => saveDraft(counselor.code, draft);
 
+  container.querySelector('[data-csl="copy-coupon"]')?.addEventListener('click', (e) => {
+    const code = e.currentTarget.getAttribute('data-coupon') || '';
+    if (code && navigator.clipboard) {
+      navigator.clipboard.writeText(code).catch(() => {});
+    }
+    e.currentTarget.textContent = 'Đã sao chép ✓';
+    setTimeout(() => { e.currentTarget.textContent = 'Sao chép mã'; }, 1800);
+  });
+  container.querySelector('[data-csl="use-coupon"]')?.addEventListener('click', () => {
+    window.location.hash = '#/san-pham';
+  });
   container.querySelector('[data-csl="logout"]')?.addEventListener('click', () => {
     if (!confirm('Đăng xuất phân hệ Counselor?')) return;
     if (typeof window.__bevibeSignOut === 'function') window.__bevibeSignOut();

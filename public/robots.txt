@@ -1,0 +1,13 @@
+# robots.txt for https://bevibe.vn
+User-agent: *
+Allow: /
+
+# Chặn trang quản trị và tài liệu nội bộ
+Disallow: /admin
+Disallow: /admin.html
+Disallow: /admin/
+Disallow: /counselor
+Disallow: /assets/videos/
+
+# Đường dẫn sitemap chính thức
+Sitemap: https://bevibe.vn/sitemap.xml

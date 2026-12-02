@@ -24,6 +24,10 @@ const VN_PROVINCES = [
  *   is sent to beVIBE by Zalo or e-mail from the confirmation step instead.
  */
 import { ORDER_ENDPOINT, ORDER_TIMEOUT_MS, sendOrderToSupabase } from './order-config.js';
+import { supabase } from './supabase-client.js';
+import { verifyCounselorCoupon, recordLocalCounselorUpgrade, getCurrentCustomer } from './auth-modal.js';
+import { getCurrentCounselor } from './counselor.js';
+import { getProductSlug } from './slugs.js';
 
 /* ==========================================================================
    Skin concerns & routine data
@@ -44,10 +48,6 @@ export const CONCERN_TAGS = {
   'drbargo-3': ['repair', 'antiaging', 'soothing'],
   'drbargo-1': ['repair', 'hydration', 'soothing'],
   'neura-3': ['antiaging'],
-  'neura-6': ['repair', 'hydration'],
-  'neura-11': ['antiaging'],
-  'neura-12': ['repair', 'antiaging'],
-  'neura-13': ['hydration', 'brightening'],
   'neura-4': ['repair', 'hydration', 'soothing'],
   'neura-14': ['antiaging'],
   'neura-15': ['hydration'],
@@ -158,6 +158,7 @@ export function initShop(ctx) {
 
   // Sign in: the guest cart is added to the customer's saved cart. Sign out: back to an empty guest cart.
   function switchAccount(uid, remoteItems) {
+    currentCoupon = null;
     if (uid) {
       const userKey = `${CART_KEY}:${uid}`;
       const guest = cartKey === CART_KEY ? cart : [];
@@ -248,6 +249,7 @@ export function initShop(ctx) {
 
   function clearCart() {
     cart = [];
+    currentCoupon = null;
     saveCart();
   }
 
@@ -297,9 +299,9 @@ export function initShop(ctx) {
       const price = priceOf(it.id);
       return `
         <div class="cart-item">
-          <a href="#/san-pham/${p.id}" class="cart-item-media" data-shop="close-cart"><img src="${p.image}" alt="${escapeHtml(p.name)}" loading="lazy"></a>
+          <a href="#/san-pham/${getProductSlug(p.id)}" class="cart-item-media" data-shop="close-cart"><img src="${p.image}" alt="${escapeHtml(p.name)}" loading="lazy"></a>
           <div class="cart-item-info">
-            <a href="#/san-pham/${p.id}" class="cart-item-name" data-shop="close-cart">${p.name}</a>
+            <a href="#/san-pham/${getProductSlug(p.id)}" class="cart-item-name" data-shop="close-cart">${p.name}</a>
             <span class="cart-item-meta">${p.brandName}${p.priceUnit ? ` · ${escapeHtml(p.priceUnit)}` : ''}</span>
             <span class="cart-item-unit">${formatVnd(price)}</span>
             <div class="cart-item-row">
@@ -360,23 +362,31 @@ export function initShop(ctx) {
     return `BV${String(d.getFullYear()).slice(2)}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${Math.floor(1000 + Math.random() * 9000)}`;
   }
 
-  function summaryHtml(items) {
+  function summaryHtml(items, opts = {}) {
     const vi = isVi();
+    const rawSub = items.reduce((s, it) => s + (Number(it.price) || priceOf(it.id) || 0) * (it.qty || 1), 0);
+    const discount = Math.max(0, Number(opts.discount) || 0);
+    const shipFee = Math.max(0, Number(opts.shippingFee) || 0);
+    const total = Number(opts.total) > 0 ? Number(opts.total) : Math.max(0, rawSub - discount + shipFee);
     return `
-      <div class="checkout-summary">
-        <h3>${vi ? 'Đơn hàng của bạn' : '주문 내역'}</h3>
+      <div class="checkout-summary" style="text-align:left;">
+        <h3>${vi ? 'Chi tiết sản phẩm' : '주문 내역'}</h3>
         <ul class="checkout-lines">
           ${items.map((it) => {
-            const p = localized(entryOf(it.id));
-            return `<li><img src="${p.image}" alt="" loading="lazy"><span><strong>${p.name}</strong><small>${p.priceUnit ? escapeHtml(p.priceUnit) + ' · ' : ''}${formatVnd(priceOf(it.id))} × ${it.qty}</small></span><b>${formatVnd(priceOf(it.id) * it.qty)}</b></li>`;
-          }).join('')}
+      const entry = entryOf(it.id);
+      const p = entry ? localized(entry) : { name: it.name || 'Sản phẩm beVIBE', image: it.image || '', priceUnit: it.priceUnit || '' };
+      const unitPrice = Number(it.price) || priceOf(it.id) || 0;
+      return `<li><img src="${p.image}" alt="" loading="lazy"><span><strong>${escapeHtml(p.name)}</strong><small>${p.priceUnit ? escapeHtml(p.priceUnit) + ' · ' : ''}${formatVnd(unitPrice)} × ${it.qty}</small></span><b>${formatVnd(unitPrice * it.qty)}</b></li>`;
+    }).join('')}
         </ul>
-        <div class="checkout-total-row"><span>${vi ? 'Tạm tính' : '소계'}</span><strong>${formatVnd(items.reduce((s, it) => s + priceOf(it.id) * it.qty, 0))}</strong></div>
-        <div class="checkout-total-row muted"><span>${vi ? 'Phí vận chuyển' : '배송비'}</span><span>${vi ? 'Báo khi xác nhận đơn' : '주문 확인 시 안내'}</span></div>
+        <div class="checkout-total-row"><span>${vi ? 'Tạm tính' : '소계'}</span><span>${formatVnd(rawSub)}</span></div>
+        ${discount > 0 ? `<div class="checkout-total-row muted" style="color:#15803d;"><span>${vi ? 'Giảm giá' : '할인'}${opts.couponCode ? ` (${escapeHtml(opts.couponCode)})` : ''}</span><span>-${formatVnd(discount)}</span></div>` : ''}
+        <div class="checkout-total-row muted"><span>${vi ? 'Phí vận chuyển' : '배송비'}</span><span>${shipFee > 0 ? formatVnd(shipFee) : (rawSub >= 500000 ? (vi ? 'Miễn phí' : '무료') : (vi ? 'Báo khi xác nhận đơn' : '확인 시 안내'))}</span></div>
+        <div class="checkout-total-row" style="margin-top:6px;"><span><strong>${vi ? 'Tổng thanh toán' : '총 결제 금액'}</strong></span><strong>${formatVnd(total)}</strong></div>
       </div>`;
   }
 
-  
+
   let currentCoupon = null; // { code: 'BEVIBE10', discountPct: 0.1, discountVal: 0 }
 
   function renderCheckoutForm() {
@@ -514,14 +524,14 @@ export function initShop(ctx) {
           <!-- Danh sách sản phẩm trong giỏ -->
           <div class="cm-items-list">
             ${cart.map(it => {
-              const p = localized(entryOf(it.id));
-              const price = priceOf(it.id);
-              const oldPrice = Math.round(price * 1.25);
-              return `
+      const p = localized(entryOf(it.id));
+      const price = priceOf(it.id);
+      const oldPrice = Math.round(price * 1.25);
+      return `
                 <div class="cm-item-card" data-cm-item="${p.id}">
                   <img src="${p.image}" class="cm-item-thumb" alt="${escapeHtml(p.name)}" loading="lazy">
                   <div class="cm-item-details">
-                    <a href="#/san-pham/${p.id}" class="cm-item-name" data-shop="close-checkout">${p.name}</a>
+                    <a href="#/san-pham/${getProductSlug(p.id)}" class="cm-item-name" data-shop="close-checkout">${p.name}</a>
                     <div class="cm-item-prices">
                       <span class="cm-item-old-price">${formatVnd(oldPrice)}</span>
                       <span class="cm-item-cur-price">${formatVnd(price)}</span>
@@ -539,7 +549,7 @@ export function initShop(ctx) {
                     <span style="font-size: 0.88rem; font-weight: 700; color: #1f2937;">${formatVnd(price * it.qty)}</span>
                   </div>
                 </div>`;
-            }).join('')}
+    }).join('')}
           </div>
 
           <!-- Hot Deal: Mua kèm sản phẩm với giá ưu đãi -->
@@ -568,10 +578,38 @@ export function initShop(ctx) {
 
           <!-- Mã giảm giá -->
           <div class="cm-coupon-row">
-            <input type="text" class="cm-coupon-input" id="cmCouponInput" placeholder="${vi ? 'Mã giảm giá (ví dụ: BEVIBE10)' : '할인 코드 입력'}" value="${currentCoupon ? currentCoupon.code : ''}">
+            <input type="text" class="cm-coupon-input" id="cmCouponInput" placeholder="${vi ? 'Mã giảm giá hoặc mã Counselor 40%' : '할인 코드 입력'}" value="${currentCoupon ? escapeHtml(currentCoupon.code) : ''}">
             <button type="button" class="cm-btn-coupon" id="cmApplyCouponBtn">${vi ? 'Áp dụng' : '적용'}</button>
           </div>
-          ${currentCoupon ? `<div style="font-size: 0.84rem; color: #3d6312; font-weight: 600;">✓ Đã áp dụng mã giảm giá "${currentCoupon.code}" (-${formatVnd(discount)})</div>` : ''}
+          ${(() => {
+            const csl = getCurrentCounselor();
+            const cust = getCurrentCustomer();
+            const cp = normalizePhoneLocal((cust && cust.phone) || '');
+            const ce = String((cust && cust.email) || '').trim().toLowerCase();
+            const cslGranted = csl && csl.active !== false && (csl.grantedByAdmin === true || csl.granted_by_admin === true);
+            const cslOwned = cslGranted && (
+              !cust
+              || (cp && normalizePhoneLocal(csl.phone || '') === cp)
+              || (ce && String(csl.email || '').trim().toLowerCase() === ce)
+            );
+            const custGranted = !!(cust && cust.is_counselor === true && cust.counselor_granted_by_admin === true && cust.coupon_code);
+            const myCoupon = custGranted
+              ? cust.coupon_code
+              : (cslOwned ? (csl.couponCode || csl.coupon_code || '') : '');
+            const myPct = custGranted
+              ? (cust.coupon_discount_pct || 40)
+              : ((cslOwned && (csl.couponDiscountPct || csl.coupon_discount_pct)) || 40);
+            if (myCoupon && (!currentCoupon || currentCoupon.code !== myCoupon)) {
+              return `<div style="margin-top:6px;"><button type="button" id="cmUseMyCouponBtn" data-coupon="${escapeHtml(myCoupon)}" style="background:#fffbeb;border:1px dashed #f59e0b;color:#92400e;border-radius:6px;padding:5px 10px;font-size:0.8rem;font-weight:600;cursor:pointer;">🎁 Dùng mã Counselor -${myPct}% của bạn: <strong>${escapeHtml(myCoupon)}</strong></button></div>`;
+            }
+            return '';
+          })()}
+          ${currentCoupon ? `
+            <div style="font-size: 0.84rem; color: #15803d; font-weight: 600; margin-top:6px; background:#f0fdf4; border:1px solid #bbf7d0; border-radius:6px; padding:7px 10px;">
+              ✓ Đã áp dụng mã ${currentCoupon.isCounselor ? 'Counselor ' : ''}"<strong>${escapeHtml(currentCoupon.code)}</strong>" (-${formatVnd(discount)}${currentCoupon.discountPercent ? ` · -${currentCoupon.discountPercent}%` : ''})
+              ${currentCoupon.isCounselor ? `<div style="font-size:0.78rem;color:#166534;margin-top:2px;">💎 Đơn hàng sẽ được ghi nhận doanh thu vào tài khoản <strong>Counselor (${escapeHtml(currentCoupon.counselorCode)})</strong>.</div>` : ''}
+            </div>
+          ` : ''}
 
           <!-- Bảng tính tiền chi tiết -->
           <div class="cm-price-breakdown">
@@ -648,6 +686,7 @@ export function initShop(ctx) {
         const pid = inp.getAttribute('data-cm-qty-input');
         const val = parseInt(inp.value, 10);
         if (val >= 1 && val <= 99) {
+          updateQty(pid, val);
           setQty(pid, val);
           renderCheckoutForm();
         } else {
@@ -668,77 +707,238 @@ export function initShop(ctx) {
       });
     }
 
-    // Coupon button
+    // Coupon button & quick counselor pill
     const couponBtn = container.querySelector('#cmApplyCouponBtn');
     const couponInput = container.querySelector('#cmCouponInput');
+    const useMyCouponBtn = container.querySelector('#cmUseMyCouponBtn');
+
+    const applyCouponCode = async (rawVal) => {
+      const val = String(rawVal || '').trim().toUpperCase();
+      if (!val) {
+        currentCoupon = null;
+        renderCheckoutForm();
+        return;
+      }
+      if (val === 'BEVIBE10' || val === 'COMEM' || val === 'BEVIBE') {
+        currentCoupon = { code: val, discountPct: 0.1, discountPercent: 10 };
+        showToast('Áp dụng mã giảm 10% thành công! ✓');
+        renderCheckoutForm();
+        return;
+      }
+      if (val === 'BEVIBE50' || val === 'CHAOBAN') {
+        currentCoupon = { code: val, discountVal: 50000 };
+        showToast('Áp dụng mã giảm 50.000đ thành công! ✓');
+        renderCheckoutForm();
+        return;
+      }
+      if (val === 'FREESHIP') {
+        currentCoupon = { code: val, discountVal: 30000 };
+        showToast('Áp dụng miễn phí vận chuyển thành công! ✓');
+        renderCheckoutForm();
+        return;
+      }
+
+      if (couponBtn) {
+        couponBtn.disabled = true;
+        couponBtn.textContent = 'Đang kiểm tra…';
+      }
+      const curCust = getCurrentCustomer();
+      const curCsl = getCurrentCounselor();
+      const buyerIdentity = {
+        phone: (curCust && curCust.phone) || (curCsl && curCsl.phone) || '',
+        email: (curCust && curCust.email) || (curCsl && curCsl.email) || ''
+      };
+      const cslRes = await verifyCounselorCoupon(val, buyerIdentity);
+      if (couponBtn && couponBtn.isConnected) {
+        couponBtn.disabled = false;
+        couponBtn.textContent = isVi() ? 'Áp dụng' : '적용';
+      }
+
+      if (cslRes && cslRes.ok && cslRes.coupon) {
+        const pctNum = Number(cslRes.coupon.discountPct) || 40;
+        currentCoupon = {
+          code: cslRes.coupon.code,
+          discountPct: pctNum / 100,
+          discountPercent: pctNum,
+          isCounselor: true,
+          counselorCode: cslRes.coupon.counselorCode,
+          counselorName: cslRes.coupon.counselorName,
+          couponInfo: cslRes.coupon
+        };
+        showToast(`Áp dụng mã Counselor ${cslRes.coupon.code} (-${pctNum}%) thành công! ✓`);
+        renderCheckoutForm();
+        return;
+      }
+
+      showToast((cslRes && cslRes.error) || 'Mã giảm giá không hợp lệ hoặc đã hết hạn.');
+    };
+
+    if (useMyCouponBtn && couponInput) {
+      useMyCouponBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        const code = useMyCouponBtn.getAttribute('data-coupon') || '';
+        couponInput.value = code;
+        applyCouponCode(code);
+      });
+    }
+
     if (couponBtn && couponInput) {
       couponBtn.addEventListener('click', (e) => {
         e.preventDefault();
-        const val = (couponInput.value || '').trim().toUpperCase();
-        if (!val) {
-          currentCoupon = null;
-          renderCheckoutForm();
-          return;
+        applyCouponCode(couponInput.value);
+      });
+      couponInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          applyCouponCode(couponInput.value);
         }
-        if (val === 'BEVIBE10' || val === 'COMEM' || val === 'BEVIBE') {
-          currentCoupon = { code: val, discountPct: 0.1 };
-          showToast('Áp dụng mã giảm 10% thành công! ✓');
-        } else if (val === 'BEVIBE50' || val === 'CHAOBAN') {
-          currentCoupon = { code: val, discountVal: 50000 };
-          showToast('Áp dụng mã giảm 50.000đ thành công! ✓');
-        } else if (val === 'FREESHIP') {
-          currentCoupon = { code: val, discountVal: 30000 };
-          showToast('Áp dụng miễn phí vận chuyển thành công! ✓');
-        } else {
-          showToast('Mã giảm giá không hợp lệ hoặc đã hết hạn.');
-          return;
-        }
-        renderCheckoutForm();
       });
     }
   }
 
-async function sendOrder(payload) {
-    // 1. Save directly into Supabase database
-    try {
-      sendOrderToSupabase({
-        order_type: payload.type || 'Đơn mua hàng bán lẻ',
-        customer_name: payload.name || '',
-        phone: payload.phone || '',
-        email: payload.email || '',
-        clinic_or_spa: payload.clinic || 'Khách đặt trực tuyến',
-        collaboration_need: payload.interest || '',
-        note: payload.note || '',
-        shipping_address: payload.address || (payload.customer && payload.customer.address) || '',
-        total_amount: payload.clientTotal || 0
-      }).catch((e) => console.warn('Supabase order store warning:', e));
-    } catch (e) {}
+  const CUSTOMER_ORDERS_KEY = 'bevibe_customer_orders_v1';
 
-    // 2. Post to Google Apps Script (Google Sheets & email alerts)
+  function normalizePhoneLocal(p) {
+    let d = String(p || '').replace(/[^\d]/g, '');
+    if (d.startsWith('84') && d.length >= 10) d = '0' + d.slice(2);
+    return d;
+  }
+
+  function saveCustomerOrderLocal(orderRecord) {
+    if (!orderRecord || !orderRecord.code) return;
+    try {
+      const existing = safeGet(CUSTOMER_ORDERS_KEY, []);
+      const list = Array.isArray(existing) ? existing.filter((o) => o && o.code && o.code !== orderRecord.code) : [];
+      list.unshift(orderRecord);
+      safeSet(CUSTOMER_ORDERS_KEY, list.slice(0, 30));
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('bevibe:order-placed', { detail: orderRecord }));
+      }
+    } catch (e) {}
+  }
+
+  async function sendToAppsScript(payload) {
     if (!ORDER_ENDPOINT) return { ok: true, status: 'success' };
     const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
     const timer = ctrl ? setTimeout(() => ctrl.abort(), ORDER_TIMEOUT_MS) : null;
     const init = {
       method: 'POST',
-      // text/plain keeps this a "simple" request (no CORS preflight), which Apps Script requires
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify(payload),
       signal: ctrl ? ctrl.signal : undefined
     };
     try {
-      // Read the answer to get the real order code (BV…) and any validation message
       const res = await fetch(ORDER_ENDPOINT, init);
       try { return await res.json(); } catch (parseErr) { return { ok: true, unverified: true }; }
     } catch (err) {
       if (err && err.name === 'AbortError') throw err;
-      // The answer could not be read (deployment without CORS): send without reading it.
-      // The order carries a requestId, so the order system ignores it if the first try already arrived.
       console.warn('Order answer unreadable, resending without reading it:', err);
       await fetch(ORDER_ENDPOINT, { ...init, mode: 'no-cors' });
-      const api = { ok: true, unverified: true };
+      return { ok: true, unverified: true };
     } finally {
       if (timer) clearTimeout(timer);
     }
+  }
+
+  async function sendOrder(payload) {
+    const cleanPhone = normalizePhoneLocal(payload.phone || '');
+    const rpcPayload = {
+      requestId: payload.requestId,
+      customerType: payload.customerType || 'b2c',
+      counselorCode: payload.counselorCode || '',
+      couponCode: payload.couponCode || '',
+      accountPhone: normalizePhoneLocal(payload.accountPhone || ''),
+      accountEmail: String(payload.accountEmail || '').trim().toLowerCase(),
+      type: payload.type || 'Đơn mua hàng bán lẻ',
+      name: payload.name || '',
+      phone: cleanPhone,
+      email: payload.email || '',
+      province: (payload.customer && payload.customer.city) || '',
+      ward: [payload.customer && payload.customer.ward, payload.customer && payload.customer.district].filter(Boolean).join(', '),
+      address: (payload.customer && payload.customer.address) || payload.address || '',
+      note: payload.note || '',
+      pay: payload.pay === 'bank' ? 'bank' : 'cod',
+      discount: Number(payload.discount) || 0,
+      items: Array.isArray(payload.rpcItems) ? payload.rpcItems : (payload.items || [])
+    };
+
+    // 1. Luu don chinh thuc qua RPC place_order tren Supabase (tao code BV..., order_items, order_events)
+    let sbRes = null;
+    try {
+      const { data, error } = await supabase.rpc('place_order', { p: rpcPayload });
+      if (!error && data && data.ok && data.code) {
+        sbRes = {
+          ok: true,
+          code: data.code,
+          total: Number(data.total) || 0,
+          shippingFee: Number(data.shippingFee) || 0,
+          discount: data.discount != null ? Number(data.discount) : null,
+          counselorCode: data.counselorCode || payload.counselorCode || '',
+          couponCode: data.couponCode || payload.couponCode || '',
+          source: 'supabase'
+        };
+      } else if (error) {
+        const emsg = String(error.message || '');
+        if (
+          error.code === 'P0001'
+          || emsg.includes('quá nhiều đơn')
+          || emsg.includes('chuyển khoản')
+          || emsg.includes('Số điện thoại')
+          || emsg.includes('Counselor')
+          || emsg.includes('mã giảm')
+          || emsg.includes('tài khoản')
+        ) {
+          return { ok: false, error: emsg };
+        }
+        console.warn('Supabase place_order warning:', error);
+      }
+    } catch (e) {
+      console.warn('Supabase place_order exception:', e);
+    }
+
+    if (sbRes) {
+      // Dong bo them ve Google Apps Script (khong chan giao dien xac nhan don)
+      sendToAppsScript({ ...payload, code: sbRes.code }).catch(() => {});
+      return sbRes;
+    }
+
+    // 2. Fallback: neu place_order loi ket noi/schema, van luu bang Supabase row day du code + gui Apps Script
+    let scriptRes = null;
+    if (ORDER_ENDPOINT) {
+      scriptRes = await sendToAppsScript(payload);
+    } else {
+      scriptRes = { ok: true, status: 'success' };
+    }
+
+    const fallbackCode = (scriptRes && scriptRes.code) || payload.clientCode || orderCode();
+    sendOrderToSupabase({
+      code: fallbackCode,
+      request_id: payload.requestId || undefined,
+      source: 'website',
+      customer_type: payload.customerType || 'b2c',
+      counselor_code: payload.counselorCode || null,
+      coupon_code: payload.couponCode || null,
+      order_type: payload.type || 'Đơn mua hàng bán lẻ',
+      customer_name: payload.name || '',
+      phone: cleanPhone,
+      email: payload.email || '',
+      province: (payload.customer && payload.customer.city) || '',
+      ward: [payload.customer && payload.customer.ward, payload.customer && payload.customer.district].filter(Boolean).join(', '),
+      address_line: (payload.customer && payload.customer.address) || '',
+      clinic_or_spa: payload.clinic || 'Khách đặt trực tuyến',
+      collaboration_need: payload.interest || '',
+      note: payload.note || '',
+      shipping_address: payload.address || (payload.customer && payload.customer.address) || '',
+      subtotal: Number(payload.subtotal) || Number(payload.clientTotal) || 0,
+      discount: Number(payload.discount) || 0,
+      total_amount: Number(payload.clientTotal) || 0,
+      pay_method: payload.pay === 'bank' ? 'bank' : 'cod',
+      order_status: 'cho_xac_nhan',
+      status: 'Mới',
+      pay_status: 'Chưa thanh toán'
+    }).catch((e) => console.warn('Supabase fallback insert warning:', e));
+
+    return { ...(scriptRes || { ok: true }), code: fallbackCode };
   }
 
   let submitting = false;
@@ -762,59 +962,90 @@ async function sendOrder(payload) {
       return;
     }
     err.hidden = true;
-    const customerType = 'b2c';
-    const org = '';
+    const isCslCoupon = !!(currentCoupon && currentCoupon.isCounselor && currentCoupon.counselorCode);
+    const appliedCouponSnap = currentCoupon ? { ...currentCoupon } : null;
+    const customerType = isCslCoupon ? 'consultant' : 'b2c';
+    const org = isCslCoupon ? currentCoupon.counselorCode : '';
     safeSet(customerKey, { name: data.name, phone: data.phone, email: data.email, city: data.city, district: data.district, ward: data.ward, address: data.address, note: data.note });
 
     const items = cart.map((it) => ({ ...it }));
-    let code = orderCode();
+    const detailedItems = items.map((it) => {
+      const e = entryOf(it.id);
+      const p = e ? localized(e) : { name: it.id, image: '', priceUnit: '' };
+      return {
+        id: it.id,
+        name: p.name,
+        price: priceOf(it.id) || 0,
+        qty: it.qty || 1,
+        image: p.image || '',
+        priceUnit: p.priceUnit || ''
+      };
+    });
+    const clientCode = orderCode();
+    let code = clientCode;
     const payLabel = data.pay === 'bank'
       ? (vi ? 'Thanh toán ngay (chuyển khoản)' : '즉시 결제 (계좌 이체)')
       : (vi ? 'Thanh toán khi nhận hàng (COD)' : '착불 결제 (COD)');
     const typeDef = CUSTOMER_TYPES.find((t) => t.id === customerType);
     const typeLine = `${vi ? typeDef.vi : typeDef.ko}${org ? ` – ${org}` : ''}`;
-    const lines = items.map((it, i) => {
-      const p = localized(entryOf(it.id));
-      return `${i + 1}. ${p.name}${p.priceUnit ? ` (${p.priceUnit})` : ''} x${it.qty} = ${formatVnd(priceOf(it.id) * it.qty)}`;
-    });
-    const total = items.reduce((s, it) => s + priceOf(it.id) * it.qty, 0);
+    const lines = detailedItems.map((it, i) => `${i + 1}. ${it.name}${it.priceUnit ? ` (${it.priceUnit})` : ''} x${it.qty} = ${formatVnd(it.price * it.qty)}`);
+    const subtotal = detailedItems.reduce((s, it) => s + it.price * it.qty, 0);
+    let discount = 0;
+    const appliedCouponCode = currentCoupon ? currentCoupon.code : '';
+    if (currentCoupon) {
+      if (currentCoupon.discountPct) discount = Math.round(subtotal * currentCoupon.discountPct);
+      else if (currentCoupon.discountVal) discount = Math.min(subtotal, currentCoupon.discountVal);
+    }
+    const finalTotal = Math.max(0, subtotal - discount);
     const address = [data.address, data.ward, data.district, data.city].filter(Boolean).join(', ');
+    const cleanPhone = normalizePhoneLocal(data.phone);
 
-    const productNames = items.map(it => {
-      const e = entryOf(it.id);
-      return e ? localized(e).name : it.id;
-    }).join(', ');
+    const productNames = detailedItems.map((it) => it.name).join(', ');
 
+    const curAcctCust = getCurrentCustomer();
+    const curAcctCsl = getCurrentCounselor();
     const orderPayload = {
       idToken: '',
-      type: customerType === 'wholesale' ? 'Đơn mua sỉ' : customerType === 'consultant' ? 'Đơn tư vấn viên' : 'Đơn mua hàng bán lẻ',
+      clientCode,
+      type: customerType === 'wholesale' ? 'Đơn mua sỉ' : customerType === 'consultant' ? `Đơn hàng Counselor (${org || 'TVV'})` : 'Đơn mua hàng bán lẻ',
       requestId: requestId(),
       customerType,
+      counselorCode: org,
+      accountPhone: (curAcctCust && curAcctCust.phone) || (curAcctCsl && curAcctCsl.phone) || cleanPhone || '',
+      accountEmail: (curAcctCust && curAcctCust.email) || (curAcctCsl && curAcctCsl.email) || data.email || '',
       org,
       name: data.name,
-      phone: data.phone,
+      phone: cleanPhone || data.phone,
       email: data.email || '',
-      clinic: address || 'Khách đặt trực tuyến',
-      interest: `${customerType === 'b2c' ? 'Mua lẻ' : customerType === 'wholesale' ? 'Mua sỉ' : 'Tư vấn viên'} (${items.reduce((s, it) => s + it.qty, 0)} sp): ${productNames}`,
-      note: `Tổng: ${formatVnd(total)} | Hình thức: ${payLabel} | Ghi chú: ${data.note || 'Không'} | Chi tiết: ${lines.join('; ')}`,
-      customer: { name: data.name, phone: data.phone, email: data.email, city: data.city, district: data.district, address: data.address, note: data.note },
+      clinic: org ? `Counselor ${org}` : (address || 'Khách đặt trực tuyến'),
+      interest: `${customerType === 'b2c' ? 'Mua lẻ' : customerType === 'wholesale' ? 'Mua sỉ' : `Counselor ${org}`} (${detailedItems.reduce((s, it) => s + it.qty, 0)} sp): ${productNames}`,
+      note: `Tổng: ${formatVnd(finalTotal)}${appliedCouponCode ? ` (Mã ${appliedCouponCode}: -${formatVnd(discount)})` : ''} | Hình thức: ${payLabel} | Ghi chú: ${data.note || 'Không'} | Chi tiết: ${lines.join('; ')}`,
+      customer: { name: data.name, phone: cleanPhone || data.phone, email: data.email, city: data.city, district: data.district, ward: data.ward, address: data.address, note: data.note },
       pay: data.pay === 'bank' ? 'bank' : 'cod',
       items: items.map((it) => ({ id: it.id, qty: it.qty })),
-      clientTotal: total,
+      rpcItems: detailedItems.map((it) => ({ id: it.id, name: it.name, price: it.price, qty: it.qty })),
+      subtotal,
+      discount,
+      couponCode: appliedCouponCode,
+      clientTotal: finalTotal,
       page: window.location.href,
       lang: vi ? 'vi' : 'ko',
       website: data.website || '',
       address: address
     };
 
-    // Order system: post the order, prices are re-checked on the server
+    // Order system: post to Supabase RPC place_order + Google Apps Script
     let mode = 'manual';
-    if (ORDER_ENDPOINT) {
+    let serverShippingFee = 0;
+    let serverTotal = finalTotal;
+    {
       submitting = true;
       const btn = form.querySelector('.cm-btn-submit-order, .checkout-submit, button[type="submit"]');
-      const btnLabel = btn.textContent;
-      btn.disabled = true;
-      btn.textContent = vi ? 'Đang gửi đơn…' : '주문 전송 중…';
+      const btnLabel = btn ? btn.textContent : '';
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = vi ? 'Đang gửi đơn…' : '주문 전송 중…';
+      }
       try {
         let idToken = '';
         try { idToken = tokenProvider ? (await tokenProvider()) || '' : ''; } catch (tokenErr) { idToken = ''; }
@@ -823,6 +1054,10 @@ async function sendOrder(payload) {
         if (res && (res.ok || res.status === 'success')) {
           mode = 'sent';
           code = res.code || code;
+          if (Number(res.shippingFee) > 0) serverShippingFee = Number(res.shippingFee);
+          if (Number(res.total) > 0) {
+            serverTotal = res.discount != null ? Number(res.total) : Math.max(0, Number(res.total) - discount);
+          }
         } else {
           err.textContent = (res && res.error) || (vi ? 'Không gửi được đơn hàng, vui lòng thử lại.' : '주문 전송에 실패했습니다. 다시 시도해 주세요.');
           err.hidden = false;
@@ -832,12 +1067,14 @@ async function sendOrder(payload) {
         mode = 'fallback'; // network / timeout: let the customer send it by Zalo or e-mail
       } finally {
         submitting = false;
-        if (mode !== 'sent' && form.isConnected) {
+        if (mode !== 'sent' && form.isConnected && btn) {
           btn.disabled = false;
           btn.textContent = btnLabel;
         }
       }
     }
+
+    const total = serverTotal || (finalTotal + serverShippingFee);
 
     const text = vi
       ? [
@@ -854,8 +1091,10 @@ async function sendOrder(payload) {
         'SẢN PHẨM',
         ...lines,
         '',
-        `Tạm tính: ${formatVnd(total)}`,
-        'Phí vận chuyển: beVIBE báo khi xác nhận đơn',
+        `Tạm tính: ${formatVnd(subtotal)}`,
+        discount > 0 ? `Giảm giá (${appliedCouponCode}): -${formatVnd(discount)}` : '',
+        `Phí vận chuyển: ${serverShippingFee > 0 ? formatVnd(serverShippingFee) : 'beVIBE báo khi xác nhận đơn'}`,
+        `Tổng thanh toán: ${formatVnd(total)}`,
         `Thanh toán: ${payLabel}`,
         data.note ? `Ghi chú: ${data.note}` : ''
       ]
@@ -873,13 +1112,101 @@ async function sendOrder(payload) {
         '주문 상품',
         ...lines,
         '',
-        `소계: ${formatVnd(total)}`,
-        '배송비: 주문 확인 시 안내',
+        `소계: ${formatVnd(subtotal)}`,
+        discount > 0 ? `할인 (${appliedCouponCode}): -${formatVnd(discount)}` : '',
+        `배송비: ${serverShippingFee > 0 ? formatVnd(serverShippingFee) : '주문 확인 시 안내'}`,
+        `총 결제 금액: ${formatVnd(total)}`,
         `결제: ${payLabel}`,
         data.note ? `메모: ${data.note}` : ''
       ];
-    lastOrder = { code, text: text.filter((l, i, arr) => l !== '' || arr[i - 1] !== '').join('\n'), items, total, mode, pay: data.pay, payload: orderPayload };
-    if (mode === 'sent') clearCart();
+
+    const customerSummary = {
+      name: data.name,
+      phone: cleanPhone || data.phone,
+      email: (data.email || '').trim().toLowerCase(),
+      address,
+      note: data.note || ''
+    };
+    const nowIso = new Date().toISOString();
+    const orderRecord = {
+      code,
+      status: 'cho_xac_nhan',
+      customer_name: customerSummary.name,
+      phone: customerSummary.phone,
+      email: customerSummary.email,
+      shipping_address: customerSummary.address,
+      pay_method: data.pay === 'bank' ? 'bank' : 'cod',
+      pay_status: 'Chưa thanh toán',
+      counselor_code: org || '',
+      coupon_code: appliedCouponCode || '',
+      subtotal,
+      discount,
+      shipping_fee: serverShippingFee,
+      total,
+      note: orderPayload.note,
+      collaboration_need: orderPayload.interest,
+      items: detailedItems.map((it) => ({ id: it.id, name: it.name, qty: it.qty, price: it.price })),
+      created_at: nowIso,
+      timeline: [{ status: 'cho_xac_nhan', at: nowIso, note: org ? `Đặt đơn với mã Counselor ${appliedCouponCode}` : 'Đặt đơn hàng trên website beVIBE' }]
+    };
+
+    lastOrder = {
+      code,
+      text: text.filter((l, i, arr) => l !== '' || arr[i - 1] !== '').join('\n'),
+      items: detailedItems,
+      subtotal,
+      discount,
+      shippingFee: serverShippingFee,
+      couponCode: appliedCouponCode,
+      counselorCode: org || '',
+      counselorPct: appliedCouponSnap?.discountPercent || 0,
+      total,
+      customer: customerSummary,
+      mode,
+      pay: data.pay === 'bank' ? 'bank' : 'cod',
+      payload: orderPayload,
+      record: orderRecord
+    };
+
+    if (mode === 'sent') {
+      if (appliedCouponSnap && appliedCouponSnap.isCounselor && appliedCouponSnap.couponInfo) {
+        recordLocalCounselorUpgrade(appliedCouponSnap.couponInfo, customerSummary);
+        try {
+          const cslOrders = JSON.parse(localStorage.getItem('bevibe_counselor_orders_v1') || '[]');
+          const arr = Array.isArray(cslOrders) ? cslOrders : [];
+          arr.unshift({
+            orderId: orderPayload.requestId,
+            code,
+            counselorCode: appliedCouponSnap.counselorCode,
+            couponCode: appliedCouponSnap.code,
+            createdAt: nowIso,
+            status: 'Chờ xác nhận',
+            lines: detailedItems.map((it) => ({
+              id: it.id,
+              name: it.name,
+              group: 'cosmetics',
+              price: it.price,
+              qty: it.qty,
+              rate: (appliedCouponSnap.discountPercent || 40) / 100,
+              tierCode: appliedCouponSnap.code,
+              gmv: it.price * it.qty,
+              discount: Math.round(it.price * it.qty * ((appliedCouponSnap.discountPercent || 40) / 100)),
+              cost: Math.round(it.price * it.qty * (1 - ((appliedCouponSnap.discountPercent || 40) / 100)))
+            })),
+            qty: detailedItems.reduce((s, it) => s + it.qty, 0),
+            gmv: subtotal,
+            discount,
+            cost: total,
+            bonus: Math.round(total * 0.05),
+            sellRevenue: subtotal,
+            note: `Đơn dùng mã Counselor ${appliedCouponSnap.code}`
+          });
+          localStorage.setItem('bevibe_counselor_orders_v1', JSON.stringify(arr.slice(0, 60)));
+        } catch (e) {}
+      }
+      saveCustomerOrderLocal(orderRecord);
+      clearCart();
+    }
     renderCheckoutDone();
   }
 
@@ -887,18 +1214,32 @@ async function sendOrder(payload) {
     if (!checkout || !lastOrder) return;
     const vi = isVi();
     if (lastOrder.mode === 'sent') {
+      const cust = lastOrder.customer || {};
+      const trackUrl = `/tra-cuu-don.html?code=${encodeURIComponent(lastOrder.code)}&phone=${encodeURIComponent(cust.phone || '')}`;
       checkout.querySelector('#checkoutBody').innerHTML = `
         <div class="checkout-done">
           <div class="checkout-done-icon" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></div>
           <h2 class="checkout-title" id="checkoutTitle">${vi ? 'Đặt hàng thành công!' : '주문이 완료되었습니다!'}</h2>
-          <p class="checkout-done-code">${vi ? 'Mã đơn' : '주문번호'}: <strong>${escapeHtml(lastOrder.code)}</strong></p>
+          <p class="checkout-done-code">${vi ? 'Mã đơn hàng' : '주문번호'}: <strong>${escapeHtml(lastOrder.code)}</strong></p>
+          ${lastOrder.counselorCode ? `<p style="display:inline-block;margin:6px auto 10px;background:#fffbeb;border:1px solid #f59e0b;color:#92400e;border-radius:999px;padding:4px 12px;font-size:0.82rem;font-weight:700;">💎 Đã ghi nhận tài khoản Counselor ${escapeHtml(lastOrder.counselorCode)} · Mã ${escapeHtml(lastOrder.couponCode)} (-${lastOrder.counselorPct || 40}%)</p>` : ''}
           <p class="checkout-done-lead">${vi
-            ? 'beVIBE đã nhận đơn hàng của bạn. Nhân viên sẽ gọi điện xác nhận đơn, phí vận chuyển và thời gian giao hàng trong thời gian sớm nhất.'
-            : '비바이브가 주문을 접수했습니다. 담당자가 곧 전화로 주문, 배송비, 배송 일정을 확인해 드립니다.'}${lastOrder.pay === 'bank'
+          ? 'beVIBE đã ghi nhận đơn hàng của bạn vào hệ thống. Bạn có thể xem lại đơn bất cứ lúc nào trong mục "Đơn hàng của tôi".'
+          : '비바이브가 주문을 접수했습니다. "내 주문"에서 언제든 주문 내역을 확인하실 수 있습니다.'}${lastOrder.pay === 'bank'
             ? (vi ? ' Thông tin chuyển khoản sẽ được gửi khi xác nhận đơn.' : ' 계좌 정보는 주문 확인 시 안내해 드립니다.') : ''}</p>
-          ${summaryHtml(lastOrder.items)}
+          <div class="checkout-summary" style="text-align:left; margin-bottom:12px;">
+            <h3>${vi ? 'Thông tin nhận hàng' : '배송 정보'}</h3>
+            <div style="display:grid; gap:6px; font-size:0.86rem; color:#374151;">
+              <div><span style="color:#6b7280;">${vi ? 'Người nhận' : '수령인'}:</span> <strong>${escapeHtml(cust.name || '')}</strong> · ${escapeHtml(cust.phone || '')}</div>
+              ${cust.email ? `<div><span style="color:#6b7280;">Email:</span> ${escapeHtml(cust.email)}</div>` : ''}
+              <div><span style="color:#6b7280;">${vi ? 'Địa chỉ' : '주소'}:</span> ${escapeHtml(cust.address || '')}</div>
+              <div><span style="color:#6b7280;">${vi ? 'Thanh toán' : '결제'}:</span> <strong>${lastOrder.pay === 'bank' ? (vi ? 'Chuyển khoản ngân hàng' : '계좌 이체') : (vi ? 'Thanh toán khi nhận hàng (COD)' : '착불 결제 (COD)')}</strong></div>
+            </div>
+          </div>
+          ${summaryHtml(lastOrder.items, { discount: lastOrder.discount, couponCode: lastOrder.couponCode, shippingFee: lastOrder.shippingFee, total: lastOrder.total })}
           <div class="checkout-send">
-            <button type="button" class="send-btn email" data-shop="close-checkout">${vi ? 'Tiếp tục mua sắm' : '쇼핑 계속하기'}</button>
+            <button type="button" class="send-btn email" data-shop="view-my-orders">${vi ? '📦 Xem đơn hàng của tôi' : '📦 내 주문 보기'}</button>
+            <a class="send-btn" href="${trackUrl}" target="_blank" rel="noopener noreferrer">${vi ? '🔍 Tra cứu đơn ↗' : '🔍 주문 조회 ↗'}</a>
+            <button type="button" class="send-btn" data-shop="close-checkout">${vi ? 'Tiếp tục mua sắm' : '쇼핑 계속하기'}</button>
             <a class="send-btn zalo" href="https://zalo.me/${ORDER_ZALO}" target="_blank" rel="noopener noreferrer">${vi ? 'Nhắn Zalo cho beVIBE' : 'Zalo로 문의하기'}</a>
           </div>
         </div>`;
@@ -1022,7 +1363,7 @@ async function sendOrder(payload) {
       { id: 'desc', label: vi ? 'Mô tả' : '상세 설명', html: `<p>${raw.desc || ''}</p>${raw.tag ? `<p class="pd-tagline">${raw.tag}</p>` : ''}` },
       ingredients.length ? { id: 'ing', label: vi ? 'Thành phần chính' : '주요 성분', html: `<ul class="pd-ingredients">${ingredients.map((i) => `<li><strong>${i.name}</strong><span>${i.desc || ''}</span></li>`).join('')}</ul>` } : null,
       benefits.length ? { id: 'ben', label: vi ? 'Công dụng' : '효능', html: `<ul class="pd-benefits">${benefits.map((b) => `<li>${b}</li>`).join('')}</ul>` } : null,
-      raw.usage ? { id: 'use', label: vi ? 'Cách dùng' : '사용 방법', html: `<p>${raw.usage}</p>${step ? `<p class="pd-step-note">${vi ? `Dùng ở <strong>bước ${step.step} · ${step.vi}</strong> trong quy trình chăm sóc da.` : `스킨케어 <strong>${step.step}단계 · ${step.ko}</strong>에 사용하세요.`}</p>` : ''}` } : null,
+      raw.usage ? { id: 'use', label: vi ? 'Cách dùng' : '사용 방법', html: `<p style="white-space: pre-line;">${raw.usage}</p>${step ? `<p class="pd-step-note">${vi ? `Dùng ở <strong>bước ${step.step} · ${step.vi}</strong> trong quy trình chăm sóc da.` : `스킨케어 <strong>${step.step}단계 · ${step.ko}</strong>에 사용하세요.`}</p>` : ''}` } : null,
       video ? { id: 'vid', label: 'Video', html: `<video class="pd-video" src="${video}" controls preload="none" playsinline poster="${entry.image}"></video>` } : null
     ].filter(Boolean);
 
@@ -1063,8 +1404,8 @@ async function sendOrder(payload) {
 
             <div class="pd-price-box">
               ${price
-                ? `<span class="pd-price">${formatVnd(price)}</span>${entry.listPrice ? `<del class="pd-list-price">${formatVnd(entry.listPrice)}</del><span class="pd-sale-badge">-${Math.round((1 - price / entry.listPrice) * 100)}%</span>` : ''}${entry.priceUnit ? `<span class="pd-unit">/ ${escapeHtml(entry.priceUnit)}</span>` : ''}`
-                : `<span class="pd-price contact">${vi ? 'Giá: Liên hệ' : '가격: 문의'}</span>`}
+        ? `<span class="pd-price">${formatVnd(price)}</span>${entry.listPrice ? `<del class="pd-list-price">${formatVnd(entry.listPrice)}</del><span class="pd-sale-badge">-${Math.round((1 - price / entry.listPrice) * 100)}%</span>` : ''}${entry.priceUnit ? `<span class="pd-unit">/ ${escapeHtml(entry.priceUnit)}</span>` : ''}`
+        : `<span class="pd-price contact">${vi ? 'Giá: Liên hệ' : '가격: 문의'}</span>`}
               ${entry.listPrice && entry.saleTo ? `<small class="pd-sale-note">${vi ? `Giá khuyến mãi đến hết ngày ${entry.saleTo.split('-').reverse().join('/')}` : `할인가 ${entry.saleTo} 까지`}</small>` : ''}
               <small>${vi ? 'Giá niêm yết bán lẻ. Đại lý, spa, clinic vui lòng nhận báo giá sỉ.' : '소비자 정가입니다. 대리점·스파·클리닉은 도매 견적을 요청해 주세요.'}</small>
             </div>
@@ -1105,7 +1446,7 @@ async function sendOrder(payload) {
             <div class="pd-share">
               <span>${vi ? 'Chia sẻ:' : '공유:'}</span>
               <button type="button" data-shop="share-copy">${vi ? 'Sao chép link' : '링크 복사'}</button>
-              <a href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(window.location.origin + '/#/san-pham/' + id)}" target="_blank" rel="noopener noreferrer">Facebook</a>
+              <a href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(window.location.origin + '/san-pham/' + getProductSlug(id))}" target="_blank" rel="noopener noreferrer">Facebook</a>
             </div>
           </div>
         </div>
@@ -1125,13 +1466,13 @@ async function sendOrder(payload) {
             </div>
             <ol class="pd-routine-list">
               ${set.map((s) => {
-                const sp = localized(s.entry);
-                return `
+          const sp = localized(s.entry);
+          return `
                   <li class="${s.entry.id === id ? 'current' : ''}">
                     <span class="pd-routine-step">${vi ? `Bước ${s.step.step}` : `${s.step.step}단계`}<small>${vi ? s.step.vi : s.step.ko}</small></span>
-                    <a href="#/san-pham/${sp.id}" class="pd-routine-item"><img src="${sp.image}" alt="" loading="lazy"><span><strong>${sp.name}</strong><small>${s.entry.price ? formatVnd(s.entry.price) : (vi ? 'Liên hệ' : '문의')}</small></span></a>
+                    <a href="#/san-pham/${getProductSlug(sp.id)}" class="pd-routine-item"><img src="${sp.image}" alt="" loading="lazy"><span><strong>${sp.name}</strong><small>${s.entry.price ? formatVnd(s.entry.price) : (vi ? 'Liên hệ' : '문의')}</small></span></a>
                   </li>`;
-              }).join('')}
+        }).join('')}
             </ol>
             ${setPriced.length > 1 ? `
               <div class="pd-routine-foot">
@@ -1253,7 +1594,7 @@ async function sendOrder(payload) {
     const p = localized(entry);
     const raw = isVi() ? entry.vi : entry.ko;
     const brand = brandsData.find((b) => b.id === entry.brandId);
-    const url = absoluteUrl(`/#/san-pham/${id}`);
+    const url = absoluteUrl(`/san-pham/${getProductSlug(id)}`);
     const image = absoluteUrl(entry.image);
     const description = String(raw.desc || p.tag || '').replace(/\s+/g, ' ').slice(0, 158);
     const product = {
@@ -1366,7 +1707,8 @@ async function sendOrder(payload) {
         break;
       }
       case 'share-copy': {
-        const link = `${window.location.origin}/#/san-pham/${(window.location.hash.split('/')[2] || '').split('?')[0]}`;
+        const hashSlug = (window.location.hash.split('/')[2] || '').split('?')[0];
+        const link = `${window.location.origin}/san-pham/${hashSlug}`;
         try { await navigator.clipboard.writeText(link); showToast(vi ? 'Đã sao chép link sản phẩm ✓' : '제품 링크를 복사했습니다 ✓'); } catch (err) { showToast(link); }
         break;
       }
@@ -1377,7 +1719,7 @@ async function sendOrder(payload) {
       case 'send-zalo':
         if (lastOrder) {
           if (lastOrder.payload) {
-            sendOrder(lastOrder.payload).catch(() => {});
+            sendOrder(lastOrder.payload).catch(() => { });
           }
           const ok = await copyText(lastOrder.text);
           showToast(ok
@@ -1389,7 +1731,7 @@ async function sendOrder(payload) {
       case 'send-email':
         if (lastOrder) {
           if (lastOrder.payload) {
-            sendOrder(lastOrder.payload).catch(() => {});
+            sendOrder(lastOrder.payload).catch(() => { });
           }
           const subject = encodeURIComponent(`${vi ? 'Đơn đặt hàng beVIBE' : '비바이브 주문'} ${lastOrder.code}`);
           window.location.href = `mailto:${ORDER_EMAIL}?subject=${subject}&body=${encodeURIComponent(lastOrder.text)}`;
@@ -1401,9 +1743,20 @@ async function sendOrder(payload) {
           showToast(ok ? (vi ? 'Đã sao chép nội dung đơn hàng ✓' : '주문 내용을 복사했습니다 ✓') : (vi ? 'Không sao chép được, hãy chọn và sao chép thủ công.' : '복사에 실패했습니다. 직접 복사해 주세요.'));
         }
         break;
+      case 'view-my-orders':
+        closeOverlay(checkout);
+        if (typeof window.__bevibeOpenOrders === 'function') {
+          window.__bevibeOpenOrders();
+        } else if (typeof window.__bevibeOpenAccountModal === 'function') {
+          window.__bevibeOpenAccountModal('orders');
+        }
+        break;
       case 'finish-order':
+        if (lastOrder && lastOrder.record) {
+          saveCustomerOrderLocal(lastOrder.record);
+        }
         if (lastOrder && lastOrder.payload) {
-          sendOrder(lastOrder.payload).catch(() => {});
+          sendOrder(lastOrder.payload).catch(() => { });
         }
         clearCart();
         lastOrder = null;

@@ -15,8 +15,8 @@ export const ORDER_TIMEOUT_MS = 20000;
 export const SUPABASE_URL = 'https://snafphkjjobvwrianmpj.supabase.co';
 export const SUPABASE_ANON_KEY = 'sb_publishable_-rEPHma8u0O1hcoEXZISyg_w-2saGyd';
 
-// Admin Default Password
-export const ADMIN_DEFAULT_PASSWORD = 'Bevibe123@';
+// Đồng bộ sang Google Sheets (mặc định tắt, chỉ bật khi cần sao lưu sang Sheets)
+export const SHEETS_MIRROR = false;
 
 /**
  * Save order or inquiry to Supabase table `public.orders`
@@ -73,19 +73,15 @@ export async function fetchOrdersFromSupabase() {
  * @returns {Promise<boolean>}
  */
 export async function updateOrderInSupabase(id, fields) {
-  if (!SUPABASE_URL || !SUPABASE_ANON_KEY || !id) return false;
+  if (!id) return false;
   try {
-    const res = await fetch(`${SUPABASE_URL}/rest/v1/orders?id=eq.${encodeURIComponent(id)}`, {
-      method: 'PATCH',
-      headers: {
-        'apikey': SUPABASE_ANON_KEY,
-        'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
-        'Content-Type': 'application/json',
-        'Prefer': 'return=minimal'
-      },
-      body: JSON.stringify(fields)
-    });
-    return res.ok;
+    const { supabase } = await import('./supabase-client.js');
+    const { error } = await supabase.from('orders').update(fields).eq('id', id);
+    if (error) {
+      console.warn('Lỗi cập nhật Supabase:', error);
+      return false;
+    }
+    return true;
   } catch (err) {
     console.warn('Lỗi cập nhật Supabase:', err);
     return false;

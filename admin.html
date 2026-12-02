@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/admin.css">
+  <link rel="stylesheet" href="/assets/css/admin.css">
 </head>
 
 <body>
@@ -21,7 +21,11 @@
       <h1>Phân hệ quản trị</h1>
       <p class="adm-muted">Đơn hàng, khách hàng, chi phí và báo cáo doanh thu.</p>
       <label class="adm-field">
-        <span>Mật khẩu admin</span>
+        <span>Email nhân viên</span>
+        <input type="email" name="email" id="admEmail" autocomplete="username" placeholder="admin@bevibe.vn" required>
+      </label>
+      <label class="adm-field">
+        <span>Mật khẩu</span>
         <input type="password" name="password" id="admPassword" autocomplete="current-password" required>
       </label>
       <p class="adm-error" id="admLoginError" role="alert" hidden></p>
@@ -38,22 +42,18 @@
         <span>Admin</span>
       </a>
       <nav class="adm-nav" aria-label="Phân hệ quản trị">
+        <div class="adm-nav-section">Vận hành hằng ngày</div>
         <a href="#/don-hang" data-view="don-hang">
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4zM3 6h18M16 10a4 4 0 0 1-8 0" />
           </svg>Đơn hàng
           <b class="adm-nav-badge" id="admNewOrders" hidden></b>
         </a>
-        <a href="#/khach-hang" data-view="khach-hang">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path
-              d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8" />
-          </svg>Khách hàng
-        </a>
         <a href="#/huy-hoan" data-view="huy-hoan">
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M9 9l6 6M15 9l-6 6" />
-          </svg>Hủy &amp; hoàn hàng
+          </svg>Đổi trả &amp; Hoàn hàng
+          <b class="adm-nav-badge" id="admNewReturns" hidden></b>
         </a>
         <a href="#/tiem-nang" data-view="tiem-nang">
           <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -61,6 +61,22 @@
           </svg>Khách tiềm năng
           <b class="adm-nav-badge" id="admNewLeads" hidden></b>
         </a>
+
+        <div class="adm-nav-section">Khách hàng &amp; Đối tác</div>
+        <a href="#/khach-hang" data-view="khach-hang">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8" />
+          </svg>Khách hàng
+        </a>
+        <a href="#/counselor" data-view="counselor">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+          </svg>Quản lý Counselor
+          <b class="adm-nav-badge" id="admCounselorCount" hidden></b>
+        </a>
+
+        <div class="adm-nav-section">Tài chính &amp; Báo cáo</div>
         <a href="#/chi-phi" data-view="chi-phi">
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
@@ -83,8 +99,11 @@
 
     <main class="adm-main">
       <header class="adm-topbar">
-        <div>
-          <h1 class="adm-page-title" id="admTitle">Đơn hàng</h1>
+        <div class="adm-topbar-left">
+          <div class="adm-title-row">
+            <h1 class="adm-page-title" id="admTitle">Đơn hàng</h1>
+            <span class="adm-role-pill" id="admRoleBadge" hidden></span>
+          </div>
           <p class="adm-muted adm-updated" id="admUpdated"></p>
         </div>
         <div class="adm-topbar-actions">
@@ -150,7 +169,7 @@
 
   <div class="adm-toast" id="admToast" role="status" hidden></div>
 
-  <script type="module" src="assets/js/admin.js"></script>
+  <script type="module" src="/assets/js/admin.js"></script>
 </body>
 
 </html>
