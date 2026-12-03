@@ -31,7 +31,7 @@ const TYPE_KEYS = { 'Khách lẻ': 'b2c', 'Khách sỉ': 'wholesale', 'Tư vấn
 const VIEWS = {
   'don-hang': { title: 'Đơn hàng', period: true },
   'khach-hang': { title: 'Khách hàng', period: true },
-  'counselor': { title: 'Quản lý Counselor & Mã giảm 40%', period: true },
+  'counselor': { title: 'Quản lý Counselor & Mã giảm 65%', period: true },
   'huy-hoan': { title: 'Đổi trả & Hoàn hàng', period: true },
   'tiem-nang': { title: 'Khách tiềm năng', period: true },
   'chi-phi': { title: 'Chi phí & giá vốn', period: true },
@@ -1024,7 +1024,7 @@ function renderOrderList(group, opts = {}) {
         ${failed ? select('reason', f.reason, reasons.map((r) => [r, r]), 'Mọi lý do') : ''}
         ${select('pay', f.pay, [['bank', 'Thanh toán ngay'], ['cod', 'COD']], 'Mọi hình thức TT')}
         ${select('payStatus', f.payStatus, state.data.options.payStatuses.map((s) => [s, s]), 'Mọi trạng thái TT')}
-        <button type="button" class="adm-btn adm-btn-ghost adm-btn-sm" data-act="export-orders" data-group="${group}">Xuất CSV</button>
+        <button type="button" class="adm-btn adm-btn-ghost adm-btn-sm" data-act="export-orders" data-group="${group}">Xuất PDF / In</button>
       </div>
       <p class="adm-muted adm-result-meta">${tabLabel} · ${list.length} ${opts.purchase ? 'lần mua thành công' : 'đơn'}${opts.note ? ` · ${opts.note}` : ''}</p>
       ${rows.length && opts.purchase ? `
@@ -1714,22 +1714,80 @@ async function quickStatusOrder(code, newStatus) {
 
 function exportOrders(group) {
   const list = filteredOrders(group);
-  const head = ['Mã đơn', 'Thời gian', 'Trạng thái', 'Lý do hủy / hoàn', 'Họ tên', 'Điện thoại', 'Email', 'Loại khách', 'Cơ sở / Mã TVV', 'Tỉnh/TP', 'Địa chỉ', 'Hình thức TT', 'Trạng thái TT', 'Tạm tính', 'Giảm giá', 'Phí vận chuyển', 'Tổng thanh toán', 'Sản phẩm', 'Ghi chú nội bộ'];
-  const rows = list.map((o) => [o.code, fmtDateTime(o._date), o.status, o.failReason, o.name, o.phone, o.email, o.customerType, o.org, o.city,
-    [o.address, o.district].filter(Boolean).join(', '), o.pay === 'bank' ? 'Thanh toán ngay' : 'COD', o.payStatus,
-    o.subtotal, o.discount, o.shipping, o.total, o.products, o.internalNote]);
-  const csv = [head, ...rows].map((r) => r.map((v) => {
-    let s = String(v == null ? '' : v);
-    if (/^[=+\-@]/.test(s)) s = `'${s}`;
-    return `"${s.replace(/"/g, '""')}"`;
-  }).join(',')).join('\r\n');
-  const blob = new Blob([`﻿${csv}`], { type: 'text/csv;charset=utf-8' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = `bevibe-${{ processing: 'don-dang-xu-ly', success: 'don-thanh-cong', failed: 'don-huy-hoan' }[group]}-${ymd(new Date())}.csv`;
-  document.body.appendChild(a);
-  a.click();
-  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  const popup = window.open('', '_blank');
+  if (!popup) {
+    toast('Trình duyệt đã chặn cửa sổ in. Hãy cho phép pop-up rồi thử lại.', true);
+    return;
+  }
+
+  const groupLabels = { processing: 'Đơn hàng', success: 'Đơn thành công', failed: 'Đơn hủy & hoàn' };
+  const orders = list.map((o) => `
+    <article class="order-card">
+      <header class="order-head">
+        <div><h2>Đơn ${esc(o.code)}</h2><p>${fmtDateTime(o._date)} · ${esc(o.status)}</p></div>
+        <strong class="order-total">${money(o.total)}</strong>
+      </header>
+      <section class="details">
+        <div><b>Khách hàng</b><span>${esc(o.name || '—')} · ${esc(o.customerType || '—')}</span></div>
+        <div><b>Điện thoại</b><span>${esc(o.phone || '—')}</span></div>
+        <div><b>Email</b><span>${esc(o.email || '—')}</span></div>
+        <div><b>Cơ sở / Mã TVV</b><span>${esc(o.org || '—')}</span></div>
+        <div class="wide"><b>Địa chỉ</b><span>${esc([o.address, o.district, o.city].filter(Boolean).join(', ') || '—')}</span></div>
+        <div><b>Thanh toán</b><span>${o.pay === 'bank' ? 'Thanh toán ngay' : 'COD'} · ${esc(o.payStatus || '—')}</span></div>
+        ${o.failReason ? `<div><b>Lý do hủy / hoàn</b><span>${esc(o.failReason)}</span></div>` : ''}
+      </section>
+      <section class="items">
+        <b>Sản phẩm</b>
+        ${o.items && o.items.length
+          ? `<table><thead><tr><th>Tên sản phẩm</th><th>Số lượng</th><th>Đơn giá</th><th>Thành tiền</th></tr></thead><tbody>${o.items.map((it) => `<tr><td>${esc(it.name)}</td><td>${esc(it.qty)}</td><td>${money(it.price)}</td><td>${money(it.line)}</td></tr>`).join('')}</tbody></table>`
+          : `<p>${esc(o.products || '—')}</p>`}
+      </section>
+      <section class="totals">
+        <div><span>Tạm tính</span><b>${money(o.subtotal)}</b></div>
+        <div><span>Giảm giá</span><b>−${money(o.discount)}</b></div>
+        <div><span>Phí vận chuyển</span><b>${money(o.shipping)}</b></div>
+        <div class="grand-total"><span>Tổng thanh toán</span><b>${money(o.total)}</b></div>
+      </section>
+      ${o.internalNote ? `<p class="note"><b>Ghi chú nội bộ:</b> ${esc(o.internalNote)}</p>` : ''}
+    </article>`).join('');
+
+  popup.document.open();
+  popup.document.write(`<!doctype html>
+    <html lang="vi"><head><meta charset="utf-8"><title>beVIBE-${groupLabels[group] || 'don-hang'}-${ymd(new Date())}</title>
+    <style>
+      @page { size: A4 portrait; margin: 12mm; }
+      * { box-sizing: border-box; }
+      body { margin: 0; color: #172033; font: 10pt/1.45 Arial, "DejaVu Sans", sans-serif; }
+      h1 { margin: 0 0 3px; font-size: 19pt; }
+      .report-meta { margin: 0 0 14px; color: #526078; }
+      .order-card { margin: 0 0 12px; padding: 12px; border: 1px solid #cbd5e1; border-radius: 7px; break-inside: avoid; page-break-inside: avoid; }
+      .order-head { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; padding-bottom: 8px; border-bottom: 1px solid #dbe2ea; }
+      .order-head h2 { margin: 0; font-size: 13pt; }
+      .order-head p { margin: 2px 0 0; color: #526078; }
+      .order-total { color: #14532d; font-size: 13pt; white-space: nowrap; }
+      .details { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; padding: 9px 0; }
+      .details div { min-width: 0; }
+      .details b, .details span { display: block; overflow-wrap: anywhere; }
+      .details b, .items > b { color: #526078; font-size: 8.5pt; }
+      .wide { grid-column: 1 / -1; }
+      table { width: 100%; margin-top: 5px; border-collapse: collapse; }
+      th, td { padding: 4px 5px; border: 1px solid #dbe2ea; text-align: left; }
+      th { background: #f1f5f9; }
+      .totals { display: grid; grid-template-columns: 1fr auto; gap: 3px 20px; margin: 9px 0 0 auto; max-width: 260px; }
+      .totals div { display: contents; }
+      .grand-total { padding-top: 5px; border-top: 1px solid #94a3b8; font-size: 11pt; }
+      .note { margin: 8px 0 0; padding: 7px; background: #f8fafc; overflow-wrap: anywhere; }
+      .empty { color: #526078; }
+      @media screen { body { max-width: 210mm; margin: 18px auto; padding: 0 12mm; } .print-button { margin-bottom: 14px; padding: 8px 14px; } }
+      @media print { .print-button { display: none; } }
+    </style></head>
+    <body><button class="print-button" onclick="window.print()">In / Lưu PDF</button>
+    <h1>${esc(groupLabels[group] || 'Đơn hàng')}</h1>
+    <p class="report-meta">beVIBE · ${list.length} đơn · Xuất lúc ${fmtDateTime(new Date())}</p>
+    ${orders || '<p class="empty">Không có đơn hàng phù hợp với bộ lọc hiện tại.</p>'}
+    <script>window.addEventListener('load', () => setTimeout(() => window.print(), 250));</script>
+    </body></html>`);
+  popup.document.close();
 }
 
 /* ==========================================================================
@@ -1901,7 +1959,7 @@ function customerDrawer(key) {
 }
 
 /* ==========================================================================
-   View: Quản lý Counselor & Mã giảm giá 40% (Liên kết 2 chiều Supabase)
+   View: Quản lý Counselor & Mã giảm giá 65% (Liên kết 2 chiều Supabase)
    ========================================================================== */
 function normPhoneAdmin(p) {
   let d = String(p || '').replace(/[^\d]/g, '');
@@ -1913,11 +1971,11 @@ function normCounselorCodeAdmin(c) {
   return String(c || '').trim().toUpperCase().replace(/[\s\-_]/g, '');
 }
 
-function genCoupon40Admin() {
+function genCoupon65Admin() {
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   let suffix = '';
   for (let i = 0; i < 6; i++) suffix += chars.charAt(Math.floor(Math.random() * chars.length));
-  return `BV40-${suffix}`;
+  return `BV65-${suffix}`;
 }
 
 function counselorStatsMap(range) {
@@ -1941,7 +1999,7 @@ function counselorStatsMap(range) {
     });
   });
 
-  const ordersInPeriod = (state.data?.orders || []).filter((o) => inRange(o._date, range));
+  const ordersInPeriod = (state.data?.orders || []).filter((o) => !range || inRange(o._date, range));
   ordersInPeriod.forEach((o) => {
     let cCode = normCounselorCodeAdmin(o.counselorCode || '');
     if (!cCode && o.couponCode) {
@@ -2014,46 +2072,28 @@ function renderCounselors() {
     );
   }).sort((a, b) => b.revenue - a.revenue || b.validOrders.length - a.validOrders.length);
 
-  const activeCount = allStats.filter((st) => st.counselor.grantedByAdmin && st.counselor.active !== false).length;
-  const totalOrders = filtered.reduce((s, st) => s + st.validOrders.length, 0);
-  const totalDone = filtered.reduce((s, st) => s + st.doneOrders.length, 0);
-  const totalQty = filtered.reduce((s, st) => s + st.totalQty, 0);
-  const totalGmv = filtered.reduce((s, st) => s + st.gmv, 0);
-  const totalDiscount = filtered.reduce((s, st) => s + st.discount, 0);
-  const totalRev = filtered.reduce((s, st) => s + st.revenue, 0);
-
-  // Tổng hợp sản phẩm bán chạy qua toàn hệ thống Counselor
-  const prodTotals = {};
-  filtered.forEach((st) => {
-    Object.values(st.products).forEach((p) => {
-      const row = prodTotals[p.name] || (prodTotals[p.name] = { name: p.name, qty: 0, gmv: 0, orders: 0 });
-      row.qty += p.qty;
-      row.gmv += p.gmv;
-      row.orders += p.orders;
-    });
-  });
-  const topProducts = Object.values(prodTotals).sort((a, b) => b.qty - a.qty || b.gmv - a.gmv).slice(0, 12);
+  const totalOrders = allStats.reduce((s, st) => s + st.validOrders.length, 0);
+  const totalQty = allStats.reduce((s, st) => s + st.totalQty, 0);
+  const totalRev = allStats.reduce((s, st) => s + st.revenue, 0);
 
   return `
-    <section class="adm-kpis adm-kpis-5">
-      ${kpi('Tổng Counselor', `${activeCount}/${allStats.length}`, 'Đang kích hoạt / Tổng cộng', 'primary')}
-      ${kpi('Đơn hàng bán được', totalOrders, `${totalDone} đơn đã hoàn tất`)}
-      ${kpi('Sản phẩm đã bán', totalQty, `Qua ${topProducts.length} dòng sản phẩm`)}
-      ${kpi('Tổng giảm giá (40%)', money(totalDiscount), `Trên GMV ${money(totalGmv)}`)}
-      ${kpi('Doanh thu thực thu', money(totalRev), `Kỳ lọc: ${periodLabel()}`, 'good')}
+    <section class="adm-kpis adm-kpis-3">
+      ${kpi('Tổng số đơn hàng', totalOrders, `Kỳ lọc: ${periodLabel()}`, 'primary')}
+      ${kpi('Sản phẩm bán được', totalQty, `Từ ${allStats.length} tài khoản Counselor`)}
+      ${kpi('Doanh thu', money(totalRev), `Kỳ lọc: ${periodLabel()}`, 'good')}
     </section>
 
     <section class="adm-card">
       <div class="adm-card-head" style="margin-bottom:14px;">
         <div>
           <h2>Quản lý Mã Counselor, Tài khoản &amp; Doanh thu</h2>
-          <p class="adm-muted">Chỉ tài khoản do Admin tạo hoặc cấp quyền tại đây mới hiển thị giao diện &amp; mã giảm giá 40% khi đăng nhập; mọi đơn đặt bằng mã tự ghi nhận doanh thu về hệ thống.</p>
+          <p class="adm-muted">Chỉ tài khoản do Admin tạo hoặc cấp quyền tại đây mới hiển thị giao diện &amp; mã giảm giá 65% khi đăng nhập; mọi đơn đặt bằng mã tự ghi nhận doanh thu về hệ thống.</p>
         </div>
-        <button type="button" class="adm-btn adm-btn-primary adm-btn-sm" data-act="add-counselor">+ Tạo Counselor &amp; Mã 40%</button>
+        <button type="button" class="adm-btn adm-btn-primary adm-btn-sm" data-act="add-counselor">+ Tạo Counselor &amp; Mã 65%</button>
       </div>
 
       <div class="adm-toolbar" data-scope="counselors">
-        <input type="search" data-filter="q" value="${esc(f.q)}" placeholder="Tìm tên, SĐT, email, mã BV..., mã giảm giá BV40-..." aria-label="Tìm Counselor">
+        <input type="search" data-filter="q" value="${esc(f.q)}" placeholder="Tìm tên, SĐT, email, mã BV..., mã giảm giá BV65-..." aria-label="Tìm Counselor">
         ${select('status', f.status, [['active', 'Đang kích hoạt'], ['inactive', 'Đã tạm khóa']], 'Mọi trạng thái')}
       </div>
 
@@ -2074,13 +2114,13 @@ function renderCounselors() {
           ${filtered.map((st) => {
             const c = st.counselor;
             const tel = String(c.phone || '').replace(/[^\d+]/g, '');
-            const cpn = c.couponCode || `BV40-${c.code}`;
-            const pctVal = Number(c.couponDiscountPct) || 40;
+            const cpn = c.couponCode || `BV65-${c.code}`;
+            const pctVal = Number(c.couponDiscountPct) || 65;
             const prodList = Object.values(st.products).sort((a, b) => b.qty - a.qty).slice(0, 3);
             return `
             <tr data-act="open-counselor" data-code="${esc(c.code)}" tabindex="0">
               <td>
-                <span class="adm-cell-main">${esc(c.name || c.code)}</span>
+                <button type="button" class="adm-linkish adm-cell-main" data-act="open-counselor" data-code="${esc(c.code)}" aria-label="Xem chi tiết Counselor ${esc(c.name || c.code)}">${esc(c.name || c.code)}</button>
                 <small>
                   ${c.phone ? `<a href="tel:${esc(tel)}" onclick="event.stopPropagation()">${esc(c.phone)}</a> · <a href="https://zalo.me/${esc(tel)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">Zalo</a>` : '—'}
                   ${c.email ? ` · ${esc(c.email)}` : ''}
@@ -2120,36 +2160,14 @@ function renderCounselors() {
             </tr>`;
           }).join('')}
         </tbody>
-      </table></div>` : `<p class="adm-empty">Chưa có Counselor nào khớp bộ lọc. Nhấn "+ Tạo Counselor mới" và nhập SĐT tài khoản khách để cấp quyền Counselor &amp; mã giảm 40%.</p>`}
+      </table></div>` : `<p class="adm-empty">Chưa có Counselor nào khớp bộ lọc. Nhấn "+ Tạo Counselor mới" và nhập SĐT tài khoản khách để cấp quyền Counselor &amp; mã giảm 65%.</p>`}
     </section>
 
-    <section class="adm-card" style="margin-top:18px;">
-      <div class="adm-card-head">
-        <div>
-          <h2>Sản phẩm bán qua mã Counselor (${periodLabel()})</h2>
-          <p class="adm-muted">Tổng hợp số lượng và doanh số niêm yết của từng sản phẩm do hệ thống Counselor tiêu thụ</p>
-        </div>
-      </div>
-      ${topProducts.length ? `
-      <div class="adm-table-wrap"><table class="adm-table">
-        <thead><tr><th>Sản phẩm</th><th class="num">Lượt đơn</th><th class="num">Số lượng đã bán</th><th class="num">Giá trị niêm yết (GMV)</th></tr></thead>
-        <tbody>
-          ${topProducts.map((p) => `
-            <tr>
-              <td><b>${esc(p.name)}</b></td>
-              <td class="num">${p.orders}</td>
-              <td class="num"><b>${p.qty}</b></td>
-              <td class="num">${money(p.gmv)}</td>
-            </tr>`).join('')}
-        </tbody>
-      </table></div>` : `<p class="adm-empty">Chưa có sản phẩm nào bán qua mã Counselor trong khoảng thời gian này.</p>`}
-    </section>
   `;
 }
 
 function counselorDrawer(code = '') {
-  const range = periodRange();
-  const statsMap = counselorStatsMap(range);
+  const statsMap = counselorStatsMap();
   const norm = normCounselorCodeAdmin(code);
   const existing = norm && statsMap.has(norm) ? statsMap.get(norm) : null;
   const c = existing ? existing.counselor : {
@@ -2159,23 +2177,23 @@ function counselorDrawer(code = '') {
     email: '',
     region: 'Toàn quốc',
     level: 'Tập sự ⭐',
-    couponCode: genCoupon40Admin(),
-    couponDiscountPct: 40,
+    couponCode: genCoupon65Admin(),
+    couponDiscountPct: 65,
     active: true
   };
   const isNew = !existing;
-  const prods = existing ? Object.values(existing.products).sort((a, b) => b.qty - a.qty) : [];
+  const prods = existing ? Object.values(existing.products).sort((a, b) => b.qty - a.qty || b.gmv - a.gmv) : [];
 
   openDrawer(`
     <form class="adm-counselor-form" data-is-new="${isNew ? '1' : '0'}" autocomplete="off">
-      <h2>${isNew ? 'Tạo Counselor &amp; Mã giảm 40%' : `Counselor ${esc(c.code)}`}</h2>
+      <h2>${isNew ? 'Tạo Counselor &amp; Mã giảm 65%' : `Counselor ${esc(c.code)}`}</h2>
       <p class="adm-muted">${isNew ? 'Nhập đúng SĐT / Email tài khoản của Counselor. Khi họ đăng nhập sẽ tự hiện mã này; đơn đặt bằng mã sẽ tự ghi nhận doanh thu tại đây.' : `Tham gia: ${esc(c.joinDate || fmtDate(c.createdAt) || '—')}${c.customerId ? ` · Tài khoản: ${esc(c.customerId)}` : ''}`}</p>
 
       ${existing ? `
         <div class="adm-kpis adm-kpis-3 adm-kpis-compact" style="margin-bottom:14px;">
-          ${kpi('Đơn bán được', existing.validOrders.length, `${existing.doneOrders.length} hoàn tất`)}
-          ${kpi('Sản phẩm đã bán', existing.totalQty, `${prods.length} loại`)}
-          ${kpi('Doanh thu thực thu', money(existing.revenue), `Giảm -${money(existing.discount)}`, 'good')}
+          ${kpi('Tổng số đơn hàng', existing.validOrders.length, `${existing.doneOrders.length} hoàn tất · ${existing.failedOrders.length} hủy/hoàn`)}
+          ${kpi('Sản phẩm bán được', existing.totalQty, `${prods.length} mặt hàng`)}
+          ${kpi('Doanh thu', money(existing.revenue), `Đã giảm ${money(existing.discount)}`, 'good')}
         </div>
       ` : ''}
 
@@ -2195,7 +2213,7 @@ function counselorDrawer(code = '') {
               <button type="button" class="adm-btn adm-btn-ghost adm-btn-xs" data-act="regen-counselor-coupon" title="Tạo mã ngẫu nhiên mới">Đổi mã</button>
             </div>
           </label>
-          <label class="adm-field"><span>% Giảm giá (mặc định 40%)</span><input type="number" name="coupon_discount_pct" min="1" max="90" value="${Number(c.couponDiscountPct) || 40}" required></label>
+          <label class="adm-field"><span>% Giảm giá (mặc định 65%)</span><input type="number" name="coupon_discount_pct" min="1" max="90" value="${Number(c.couponDiscountPct) || 65}" required></label>
         </div>
         <label style="display:inline-flex;align-items:center;gap:8px;margin-top:8px;font-size:0.9rem;cursor:pointer;">
           <input type="checkbox" name="active" ${c.active !== false ? 'checked' : ''}>
@@ -2210,12 +2228,12 @@ function counselorDrawer(code = '') {
 
       ${existing ? `
         <section class="adm-d-section">
-          <h3>Sản phẩm đã bán (${prods.length})</h3>
-          ${prods.length ? `<table class="adm-mini-table">${prods.map((p) => `<tr><td>${esc(p.name)}</td><td>×${p.qty}</td><td class="num">${money(p.gmv)}</td></tr>`).join('')}</table>` : '<p class="adm-muted">Chưa có sản phẩm nào bán qua mã này.</p>'}
+          <h3>Sản phẩm đã bán toàn thời gian (${prods.length})</h3>
+          ${prods.length ? `<table class="adm-mini-table"><thead><tr><th>Sản phẩm</th><th class="num">Số lượng</th><th class="num">Lượt đơn</th><th class="num">Doanh số gốc</th></tr></thead><tbody>${prods.map((p) => `<tr><td>${esc(p.name)}</td><td class="num">×${p.qty}</td><td class="num">${p.orders}</td><td class="num">${money(p.gmv)}</td></tr>`).join('')}</tbody></table>` : '<p class="adm-muted">Chưa có sản phẩm nào bán qua mã này.</p>'}
         </section>
         <section class="adm-d-section">
-          <h3>Đơn hàng sử dụng mã (${existing.orders.length})</h3>
-          ${existing.orders.length ? `<table class="adm-mini-table">${existing.orders.map((o) => `<tr class="adm-click" data-act="open-order" data-code="${esc(o.code)}"><td><b>${esc(o.code)}</b><small>${esc(o.name)} · ${fmtDateTime(o._date)}</small></td><td>${chip(o.status, STATUS_CLASS[o.status])}</td><td class="num">${money(o.total)}</td></tr>`).join('')}</table>` : '<p class="adm-muted">Chưa có đơn hàng nào.</p>'}
+          <h3>Tất cả đơn hàng (${existing.orders.length})</h3>
+          ${existing.orders.length ? `<div class="adm-table-wrap"><table class="adm-mini-table"><thead><tr><th>Mã đơn / Khách hàng</th><th>Ngày đặt</th><th>Sản phẩm</th><th>Trạng thái</th><th class="num">Thành tiền</th></tr></thead><tbody>${existing.orders.slice().sort((a, b) => (b._date?.getTime?.() || 0) - (a._date?.getTime?.() || 0)).map((o) => `<tr class="adm-click" data-act="open-order" data-code="${esc(o.code)}" tabindex="0"><td><b>${esc(o.code)}</b><small>${esc(o.name || '—')} · ${esc(o.phone || '—')}</small></td><td>${fmtDateTime(o._date)}</td><td>${o.items?.length ? o.items.map((it) => `${esc(it.name)} ×${esc(it.qty)}`).join('<br>') : esc(o.products || '—')}</td><td>${chip(o.status, STATUS_CLASS[o.status])}</td><td class="num">${money(o.total)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="adm-muted">Chưa có đơn hàng nào.</p>'}
         </section>
       ` : ''}
     </form>
@@ -2232,7 +2250,7 @@ async function saveCounselorAdmin(form) {
     region: String(fd.get('region') || 'Toàn quốc').trim(),
     level: String(fd.get('level') || 'Tập sự ⭐').trim(),
     coupon_code: String(fd.get('coupon_code') || '').trim().toUpperCase(),
-    coupon_discount_pct: Math.max(1, Math.min(90, Number(fd.get('coupon_discount_pct')) || 40)),
+    coupon_discount_pct: Math.max(1, Math.min(90, Number(fd.get('coupon_discount_pct')) || 65)),
     active: !!form.querySelector('[name="active"]')?.checked
   };
   const btn = form.querySelector('button[type="submit"]');
@@ -2258,7 +2276,7 @@ async function saveCounselorAdmin(form) {
         email: payload.email,
         region: payload.region,
         level: payload.level,
-        coupon_code: payload.coupon_code || genCoupon40Admin(),
+        coupon_code: payload.coupon_code || genCoupon65Admin(),
         coupon_discount_pct: payload.coupon_discount_pct,
         discount_rate: Number((payload.coupon_discount_pct / 100).toFixed(2)),
         active: payload.active,
@@ -2300,7 +2318,7 @@ async function toggleCounselorActive(code) {
           region: c.region || 'Toàn quốc',
           level: c.level || 'Tập sự ⭐',
           coupon_code: c.couponCode,
-          coupon_discount_pct: Number(c.couponDiscountPct) || 40,
+          coupon_discount_pct: Number(c.couponDiscountPct) || 65,
           active: nextActive
         }
       });
@@ -3264,7 +3282,7 @@ async function deleteCounselorAdmin(code) {
   if (!isAdminUser()) { toast('Chỉ tài khoản Admin mới có quyền xóa Counselor.', true); return; }
   const norm = normCounselorCodeAdmin(code);
   if (!norm) return;
-  if (!window.confirm(`Xóa hồ sơ & mã giảm 40% của Counselor ${norm}? Các đơn cũ giữ nguyên mã đã lưu, nhưng mã giảm sẽ ngừng hoạt động.`)) return;
+  if (!window.confirm(`Xóa hồ sơ & mã giảm của Counselor ${norm}? Các đơn cũ giữ nguyên mã đã lưu, nhưng mã giảm sẽ ngừng hoạt động.`)) return;
 
   try {
     if (!state.demo) {
@@ -3428,7 +3446,7 @@ function bindEvents() {
       toast(`Đã sao chép mã ${cp} ✓`);
     } else if (act === 'regen-counselor-coupon') {
       const inp = $('#admDrawerBody .adm-counselor-form [name="coupon_code"]');
-      if (inp) inp.value = genCoupon40Admin();
+      if (inp) inp.value = genCoupon65Admin();
     } else if (act === 'open-lead') leadDrawer(el.dataset.id);
     else if (act === 'type-tab') {
       state.filters[el.dataset.scope].type = el.dataset.type;
@@ -3895,9 +3913,9 @@ async function loadData(manual) {
             email: c.email || c.customer_email || '',
             level: c.level || 'Tư vấn viên',
             region: c.region || 'Toàn quốc',
-            couponCode: (c.coupon_code || `BV40-${code}`).toUpperCase(),
-            couponDiscountPct: Number(c.coupon_discount_pct) || 40,
-            discountRate: Number(c.discount_rate) || 0.40,
+            couponCode: (c.coupon_code || `BV65-${code}`).toUpperCase(),
+            couponDiscountPct: Number(c.coupon_discount_pct) || 65,
+            discountRate: Number(c.discount_rate) || 0.65,
             bonusRate: Number(c.bonus_rate) || 0.05,
             active: c.active !== false,
             grantedByAdmin: c.granted_by_admin !== undefined ? (c.granted_by_admin === true) : true,

@@ -518,7 +518,7 @@ export function initShop(ctx) {
 
           <!-- Wholesale contact hotline note -->
           <p class="cm-bulk-note">
-            Nếu bạn muốn mua hàng với số lượng lớn, xin vui lòng liên hệ Hotline: <strong>098.223.9559</strong> hoặc Zalo: <strong>098.223.9559</strong>. beVIBE chân thành cảm ơn bạn!
+            Nếu bạn muốn mua hàng với số lượng lớn, xin vui lòng liên hệ Hotline: <strong>033 828 2112</strong> hoặc Zalo: <strong>033 828 2112</strong>. beVIBE chân thành cảm ơn bạn!
           </p>
 
           <!-- Danh sách sản phẩm trong giỏ -->
@@ -578,7 +578,7 @@ export function initShop(ctx) {
 
           <!-- Mã giảm giá -->
           <div class="cm-coupon-row">
-            <input type="text" class="cm-coupon-input" id="cmCouponInput" placeholder="${vi ? 'Mã giảm giá hoặc mã Counselor 40%' : '할인 코드 입력'}" value="${currentCoupon ? escapeHtml(currentCoupon.code) : ''}">
+            <input type="text" class="cm-coupon-input" id="cmCouponInput" placeholder="${vi ? 'Mã giảm giá hoặc mã Counselor 65%' : '할인 코드 입력'}" value="${currentCoupon ? escapeHtml(currentCoupon.code) : ''}">
             <button type="button" class="cm-btn-coupon" id="cmApplyCouponBtn">${vi ? 'Áp dụng' : '적용'}</button>
           </div>
           ${(() => {
@@ -597,8 +597,8 @@ export function initShop(ctx) {
               ? cust.coupon_code
               : (cslOwned ? (csl.couponCode || csl.coupon_code || '') : '');
             const myPct = custGranted
-              ? (cust.coupon_discount_pct || 40)
-              : ((cslOwned && (csl.couponDiscountPct || csl.coupon_discount_pct)) || 40);
+              ? (cust.coupon_discount_pct || 65)
+              : ((cslOwned && (csl.couponDiscountPct || csl.coupon_discount_pct)) || 65);
             if (myCoupon && (!currentCoupon || currentCoupon.code !== myCoupon)) {
               return `<div style="margin-top:6px;"><button type="button" id="cmUseMyCouponBtn" data-coupon="${escapeHtml(myCoupon)}" style="background:#fffbeb;border:1px dashed #f59e0b;color:#92400e;border-radius:6px;padding:5px 10px;font-size:0.8rem;font-weight:600;cursor:pointer;">🎁 Dùng mã Counselor -${myPct}% của bạn: <strong>${escapeHtml(myCoupon)}</strong></button></div>`;
             }
@@ -755,7 +755,7 @@ export function initShop(ctx) {
       }
 
       if (cslRes && cslRes.ok && cslRes.coupon) {
-        const pctNum = Number(cslRes.coupon.discountPct) || 40;
+        const pctNum = Number(cslRes.coupon.discountPct) || 65;
         currentCoupon = {
           code: cslRes.coupon.code,
           discountPct: pctNum / 100,
@@ -1187,11 +1187,11 @@ export function initShop(ctx) {
               group: 'cosmetics',
               price: it.price,
               qty: it.qty,
-              rate: (appliedCouponSnap.discountPercent || 40) / 100,
+              rate: (appliedCouponSnap.discountPercent || 65) / 100,
               tierCode: appliedCouponSnap.code,
               gmv: it.price * it.qty,
-              discount: Math.round(it.price * it.qty * ((appliedCouponSnap.discountPercent || 40) / 100)),
-              cost: Math.round(it.price * it.qty * (1 - ((appliedCouponSnap.discountPercent || 40) / 100)))
+              discount: Math.round(it.price * it.qty * ((appliedCouponSnap.discountPercent || 65) / 100)),
+              cost: Math.round(it.price * it.qty * (1 - ((appliedCouponSnap.discountPercent || 65) / 100)))
             })),
             qty: detailedItems.reduce((s, it) => s + it.qty, 0),
             gmv: subtotal,
@@ -1221,7 +1221,7 @@ export function initShop(ctx) {
           <div class="checkout-done-icon" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></div>
           <h2 class="checkout-title" id="checkoutTitle">${vi ? 'Đặt hàng thành công!' : '주문이 완료되었습니다!'}</h2>
           <p class="checkout-done-code">${vi ? 'Mã đơn hàng' : '주문번호'}: <strong>${escapeHtml(lastOrder.code)}</strong></p>
-          ${lastOrder.counselorCode ? `<p style="display:inline-block;margin:6px auto 10px;background:#fffbeb;border:1px solid #f59e0b;color:#92400e;border-radius:999px;padding:4px 12px;font-size:0.82rem;font-weight:700;">💎 Đã ghi nhận tài khoản Counselor ${escapeHtml(lastOrder.counselorCode)} · Mã ${escapeHtml(lastOrder.couponCode)} (-${lastOrder.counselorPct || 40}%)</p>` : ''}
+          ${lastOrder.counselorCode ? `<p style="display:inline-block;margin:6px auto 10px;background:#fffbeb;border:1px solid #f59e0b;color:#92400e;border-radius:999px;padding:4px 12px;font-size:0.82rem;font-weight:700;">💎 Đã ghi nhận tài khoản Counselor ${escapeHtml(lastOrder.counselorCode)} · Mã ${escapeHtml(lastOrder.couponCode)} (-${lastOrder.counselorPct || 65}%)</p>` : ''}
           <p class="checkout-done-lead">${vi
           ? 'beVIBE đã ghi nhận đơn hàng của bạn vào hệ thống. Bạn có thể xem lại đơn bất cứ lúc nào trong mục "Đơn hàng của tôi".'
           : '비바이브가 주문을 접수했습니다. "내 주문"에서 언제든 주문 내역을 확인하실 수 있습니다.'}${lastOrder.pay === 'bank'

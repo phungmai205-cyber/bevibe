@@ -36,9 +36,9 @@ export async function fetchCounselorsFromSupabase() {
         email: c.email || '',
         level: c.level || 'Tư vấn viên',
         region: c.region || 'Toàn quốc',
-        couponCode: c.coupon_code || `BV40-${String(c.code || '').replace(/[^A-Za-z0-9]/g, '')}`,
-        couponDiscountPct: Number(c.coupon_discount_pct) || 40,
-        discountRate: Number(c.discount_rate) || 0.40,
+        couponCode: c.coupon_code || `BV65-${String(c.code || '').replace(/[^A-Za-z0-9]/g, '')}`,
+        couponDiscountPct: Number(c.coupon_discount_pct) || 65,
+        discountRate: Number(c.discount_rate) || 0.65,
         bonusRate: Number(c.bonus_rate) || 0.05,
         active: c.active !== false,
         grantedByAdmin: c.granted_by_admin === true,
@@ -209,8 +209,8 @@ export function getAllCounselors() {
   const map = new Map();
   const ensureCoupon = (c) => ({
     ...c,
-    couponCode: c.couponCode || c.coupon_code || `BV40-${String(c.code || '').replace(/[^A-Za-z0-9]/g, '')}`,
-    couponDiscountPct: Number(c.couponDiscountPct || c.coupon_discount_pct) || 40,
+    couponCode: c.couponCode || c.coupon_code || `BV65-${String(c.code || '').replace(/[^A-Za-z0-9]/g, '')}`,
+    couponDiscountPct: Number(c.couponDiscountPct || c.coupon_discount_pct) || 65,
     active: c.active !== false,
     grantedByAdmin: c.grantedByAdmin === true || c.granted_by_admin === true
   });
@@ -245,10 +245,10 @@ export function generateNextCouponCode() {
     for (let i = 0; i < 6; i++) {
       suffix += chars.charAt(Math.floor(Math.random() * chars.length));
     }
-    const cand = `BV40-${suffix}`;
+    const cand = `BV65-${suffix}`;
     if (!existing.has(cand)) return cand;
   }
-  return `BV40-${Date.now().toString(36).toUpperCase().slice(-6)}`;
+  return `BV65-${Date.now().toString(36).toUpperCase().slice(-6)}`;
 }
 
 export function upsertLocalCounselor(counselor) {
@@ -260,8 +260,8 @@ export function upsertLocalCounselor(counselor) {
   const granted = counselor.grantedByAdmin === true || counselor.granted_by_admin === true;
   const full = {
     ...counselor,
-    couponCode: counselor.couponCode || counselor.coupon_code || `BV40-${norm}`,
-    couponDiscountPct: Number(counselor.couponDiscountPct || counselor.coupon_discount_pct) || 40,
+    couponCode: counselor.couponCode || counselor.coupon_code || `BV65-${norm}`,
+    couponDiscountPct: Number(counselor.couponDiscountPct || counselor.coupon_discount_pct) || 65,
     grantedByAdmin: granted
   };
   if (idx >= 0) arr[idx] = { ...arr[idx], ...full };
@@ -468,7 +468,7 @@ export async function verifyCounselorCoupon(rawCode, buyerIdentity = {}) {
         ok: true,
         coupon: {
           code: row.coupon_code || clean,
-          discountPct: Number(row.coupon_discount_pct) || 40,
+          discountPct: Number(row.coupon_discount_pct) || 65,
           counselorCode: row.code,
           counselorName: row.name,
           counselorPhone: row.phone,
@@ -497,7 +497,7 @@ export async function verifyCounselorCoupon(rawCode, buyerIdentity = {}) {
       ok: true,
       coupon: {
         code: localMatch.couponCode || localMatch.coupon_code,
-        discountPct: Number(localMatch.couponDiscountPct || localMatch.coupon_discount_pct) || 40,
+        discountPct: Number(localMatch.couponDiscountPct || localMatch.coupon_discount_pct) || 65,
         counselorCode: localMatch.code,
         counselorName: localMatch.name,
         counselorPhone: localMatch.phone,
@@ -526,8 +526,8 @@ export function recordLocalCounselorUpgrade(couponInfo, buyerInfo = {}) {
     level: existing?.level || couponInfo.level || 'Tập sự ⭐',
     region: existing?.region || 'Toàn quốc',
     couponCode: couponInfo.code,
-    couponDiscountPct: Number(couponInfo.discountPct) || 40,
-    discountRate: (Number(couponInfo.discountPct) || 40) / 100,
+    couponDiscountPct: Number(couponInfo.discountPct) || 65,
+    discountRate: (Number(couponInfo.discountPct) || 65) / 100,
     bonusRate: 0.05,
     active: true,
     grantedByAdmin: true,

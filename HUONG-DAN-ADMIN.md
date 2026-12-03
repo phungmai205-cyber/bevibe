@@ -95,7 +95,7 @@ Mục này chỉ gồm người **chưa mua**. Khi khách tiềm năng đặt đ
 - **Bảo mật:** giá vốn **không** được gửi ra website.
 | **Báo cáo** | Doanh thu, lợi nhuận, chi phí, số đơn, khách mua, khách tiềm năng; phễu khách hàng; biểu đồ doanh thu theo ngày/tháng; doanh thu theo loại khách và theo hình thức thanh toán; sản phẩm bán chạy; tỉnh/thành; bảng kết quả kinh doanh. |
 
-Mọi mục đều có ô chọn khoảng thời gian (Từ ngày – Đến ngày) ở góc phải và nút **Xuất CSV**.
+Mọi mục đều có ô chọn khoảng thời gian (Từ ngày – Đến ngày) ở góc phải. Trong các tab đơn hàng, nhấn **Xuất PDF / In** để mở bản in đã định dạng; chọn máy in hoặc **Lưu dưới dạng PDF** trong hộp thoại in của trình duyệt.
 
 Mọi thay đổi trong admin được ghi thẳng vào Google Sheet. Ngược lại, sửa trực tiếp trên Sheet thì bấm **Tải lại** trong admin để thấy dữ liệu mới.
 

@@ -3,6 +3,8 @@
 Trang dành cho Counselor (tư vấn viên / đại lý sỉ): **`#/counselor`** trên website.
 Đăng nhập bằng **mã Counselor + số điện thoại đã đăng ký** (nút tài khoản trên header → tab Counselor).
 
+Mỗi Counselor được cấp một mã giảm giá riêng **mặc định 65%** cho đơn mua hàng; Admin có thể điều chỉnh mức giảm trong hồ sơ Counselor. Mã đã cấp trước đó tiếp tục dùng mã cũ nhưng được cập nhật mức giảm theo chính sách mới.
+
 ## Counselor làm được gì
 
 | Mục | Nội dung |

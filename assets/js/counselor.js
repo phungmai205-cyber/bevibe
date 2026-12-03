@@ -302,8 +302,8 @@ export function renderCounselorDashboard() {
             </div>
             <p class="csl-meta-sub">Điện thoại: <strong>${esc(counselor.phone)}</strong>${counselor.email ? ` · Email: <strong>${esc(counselor.email)}</strong>` : ''} · Tham gia: <strong>${esc(counselor.joinDate || 'Mới')}</strong></p>
             ${(() => {
-              const cpn = counselor.couponCode || counselor.coupon_code || `BV40-${String(counselor.code || '').replace(/[^A-Za-z0-9]/g, '')}`;
-              const cpct = Number(counselor.couponDiscountPct || counselor.coupon_discount_pct) || 40;
+              const cpn = counselor.couponCode || counselor.coupon_code || `BV65-${String(counselor.code || '').replace(/[^A-Za-z0-9]/g, '')}`;
+              const cpct = Number(counselor.couponDiscountPct || counselor.coupon_discount_pct) || 65;
               return `
                 <div style="margin-top:10px;display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap;background:#fffbeb;border:1.5px solid #f59e0b;border-radius:8px;padding:7px 12px;">
                   <span style="font-size:0.84rem;color:#92400e;">🎟️ Mã giảm giá <strong>-${cpct}%</strong> riêng của bạn:</span>

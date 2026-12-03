@@ -723,7 +723,7 @@ export function initAccount(ctx) {
         return {
           ...counselor,
           couponCode: counselor.couponCode || counselor.coupon_code || '',
-          couponDiscountPct: Number(counselor.couponDiscountPct || counselor.coupon_discount_pct) || 40
+          couponDiscountPct: Number(counselor.couponDiscountPct || counselor.coupon_discount_pct) || 65
         };
       }
       return null;
@@ -740,7 +740,7 @@ export function initAccount(ctx) {
       return {
         ...counselor,
         couponCode: counselor.couponCode || counselor.coupon_code || '',
-        couponDiscountPct: Number(counselor.couponDiscountPct || counselor.coupon_discount_pct) || 40
+        couponDiscountPct: Number(counselor.couponDiscountPct || counselor.coupon_discount_pct) || 65
       };
     }
 
@@ -755,7 +755,7 @@ export function initAccount(ctx) {
         email: cleanEmail,
         level: 'Tập sự ⭐',
         couponCode: customer.coupon_code,
-        couponDiscountPct: Number(customer.coupon_discount_pct) || 40,
+        couponDiscountPct: Number(customer.coupon_discount_pct) || 65,
         active: true,
         grantedByAdmin: true
       };
@@ -771,7 +771,7 @@ export function initAccount(ctx) {
     if (customer) {
       const myCsl = resolveCustomerCounselor(customer, counselor);
       const coupon = myCsl && myCsl.active !== false && myCsl.couponCode ? myCsl.couponCode : '';
-      const pct = (myCsl && myCsl.couponDiscountPct) || 40;
+      const pct = (myCsl && myCsl.couponDiscountPct) || 65;
       menu.innerHTML = `
         <div class="acct-menu-head">
           <strong style="color: #0f2347; font-size: 0.95rem;">👤 ${escapeHtml(customer.name)}</strong>
@@ -801,8 +801,8 @@ export function initAccount(ctx) {
     }
 
     if (counselor) {
-      const coupon = counselor.couponCode || counselor.coupon_code || `BV40-${String(counselor.code || '').replace(/[^A-Za-z0-9]/g, '')}`;
-      const pct = Number(counselor.couponDiscountPct || counselor.coupon_discount_pct) || 40;
+      const coupon = counselor.couponCode || counselor.coupon_code || `BV65-${String(counselor.code || '').replace(/[^A-Za-z0-9]/g, '')}`;
+      const pct = Number(counselor.couponDiscountPct || counselor.coupon_discount_pct) || 65;
       menu.innerHTML = `
         <div class="acct-menu-head">
           <strong style="color: #d97706; display: flex; align-items: center; gap: 4px;">💎 Counselor ${escapeHtml(counselor.code)}</strong>
@@ -1090,7 +1090,7 @@ export function initAccount(ctx) {
 
           <label class="cc-remember" style="margin-bottom: 20px; align-items:flex-start;">
             <input type="checkbox" name="asCounselor" style="margin-top:2px;">
-            <span style="line-height:1.4;">Đăng ký đồng thời trở thành <strong>Counselor beVIBE</strong> <small style="display:block;color:#b45309;font-weight:600;">Nhận ngay mã giảm giá 40% độc quyền cho đơn hàng</small></span>
+            <span style="line-height:1.4;">Đăng ký đồng thời trở thành <strong>Counselor beVIBE</strong> <small style="display:block;color:#b45309;font-weight:600;">Nhận ngay mã giảm giá 65% độc quyền cho đơn hàng</small></span>
           </label>
 
           <button type="submit" class="cc-btn-dark" ${isSubmitting ? 'disabled' : ''}>
@@ -1205,7 +1205,7 @@ export function initAccount(ctx) {
 
         <h2 class="cc-heading">Trở thành Counselor beVIBE.</h2>
         <p class="cc-subtext" style="margin-bottom: 22px;">
-          Sau khi đăng ký, tài khoản của bạn sẽ được cấp <strong>1 mã giảm giá 40% riêng biệt</strong> để áp dụng khi đặt hàng và đồng bộ lên hệ thống quản trị beVIBE.
+          Sau khi đăng ký, tài khoản của bạn sẽ được cấp <strong>1 mã giảm giá 65% riêng biệt</strong> để áp dụng khi đặt hàng và đồng bộ lên hệ thống quản trị beVIBE.
         </p>
 
         ${renderAlertHtml()}
@@ -1232,14 +1232,14 @@ export function initAccount(ctx) {
           </div>
 
           <button type="submit" class="cc-btn-dark" ${isSubmitting ? 'disabled' : ''}>
-            ${isSubmitting ? 'Đang tạo mã Counselor...' : 'ĐĂNG KÝ & NHẬN MÃ GIẢM 40%'}
+            ${isSubmitting ? 'Đang tạo mã Counselor...' : 'ĐĂNG KÝ & NHẬN MÃ GIẢM 65%'}
           </button>
         </form>
       `;
     } else if (currentView === 'counselor-card') {
       const csl = flow.registeredCounselor || resolveCustomerCounselor(getCurrentCustomer(), getCurrentCounselor()) || {};
       const coupon = csl.couponCode || '';
-      const pct = Number(csl.couponDiscountPct) || 40;
+      const pct = Number(csl.couponDiscountPct) || 65;
       contentHtml = `
         <div class="cc-topbar">
           <span class="cc-top-title">Thẻ Counselor &amp; Mã giảm ${pct}%</span>
